@@ -9,6 +9,9 @@ const store = createPersistentStore<Kpi[]>(KPIS_KEY, [], isKpis)
 
 export const useKpis = () => useStore(store)
 
+/** タスクの進捗とKPIを同時に保存するための口。画面側では使わない */
+export const { latest: latestKpis, stage: stageKpis } = store
+
 export const addKpi = (input: KpiInput) => store.update((kpis) => [...kpis, newRecord(input)])
 
 export const editKpi = (id: string, input: KpiInput) => store.update((kpis) => patchRecord(kpis, id, input))

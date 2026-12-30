@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
-import { Button } from '../../../components/Button'
 import { Modal } from '../../../components/Modal'
+import { ActionButton } from '../components/ActionButton'
 import { DeleteConfirm, Field, FIELD_CLASS, FormFooter, SaveError } from '../components/form'
 import { isMonthKey, type Report } from './report'
 import { addReport, deleteReport, markReportRead, useReports } from './reportRepository'
@@ -41,7 +41,7 @@ function ReportList({ reports, onOpen, onAdd }: { reports: Report[]; onOpen: (re
               <button
                 type="button"
                 onClick={() => onOpen(report)}
-                className="flex min-h-14 w-full items-center gap-2 rounded border border-brass/45 px-3 py-2 text-left -outline-offset-2"
+                className="flex min-h-14 w-full items-center gap-2 rounded-md border border-brass bg-ink px-3 py-2 text-left -outline-offset-2"
               >
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-2 text-sm">
@@ -62,10 +62,10 @@ function ReportList({ reports, onOpen, onAdd }: { reports: Report[]; onOpen: (re
       ) : (
         <p className="text-sm text-muted">レポートはまだありません。</p>
       )}
-      <Button onClick={onAdd}>
+      <ActionButton onClick={onAdd}>
         <Plus size={14} aria-hidden />
         貼り付けて追加
-      </Button>
+      </ActionButton>
     </div>
   )
 }
@@ -105,7 +105,7 @@ function ReportForm({ onDone }: { onDone: () => void }) {
             rows={8}
             value={body}
             onChange={(event) => setBody(event.target.value)}
-            className={`${FIELD_CLASS} block resize-none`}
+            className={`${FIELD_CLASS} block resize-none py-2.5`}
           />
         )}
       </Field>
@@ -136,9 +136,9 @@ function ReportDetail({ report, onDeleted }: { report: Report; onDeleted: () => 
       {confirming ? (
         <DeleteConfirm onCancel={() => setConfirming(false)} onDelete={handleDelete} />
       ) : (
-        <Button variant="danger" onClick={() => setConfirming(true)} className="self-start">
+        <ActionButton variant="danger" onClick={() => setConfirming(true)} className="h-10 self-start px-5 text-xs">
           削除
-        </Button>
+        </ActionButton>
       )}
     </article>
   )
@@ -157,7 +157,7 @@ export function ReportsModal({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <Modal title="月次総評レポート" onClose={onClose} closeOnBackdrop={view.name !== 'add'}>
+    <Modal variant="sheet" title="月次総評レポート" onClose={onClose} closeOnBackdrop={view.name !== 'add'}>
       {view.name === 'add' ? (
         <>
           <BackButton onClick={showList} />

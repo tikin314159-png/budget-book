@@ -20,6 +20,9 @@ const SCREENS: Record<TabId, ComponentType<TabScreenProps>> = {
   news: NewsScreen,
 }
 
+/** 下部ナビも含めて配色を変えるタブ。書いていないタブは標準の配色になる */
+const TAB_THEMES: Partial<Record<TabId, string>> = { goals: 'theme-night' }
+
 export function App() {
   const [tab, navigate] = useHashTab()
   const Screen = SCREENS[tab]
@@ -29,7 +32,9 @@ export function App() {
 
   return (
     <div className="flex h-dvh items-center justify-center">
-      <div className="flex h-full w-full max-w-[430px] flex-col overflow-hidden bg-ink sm:max-h-[932px] sm:border-x sm:border-brass/50">
+      <div
+        className={`flex h-full w-full max-w-[430px] flex-col overflow-hidden bg-ink sm:max-h-[932px] sm:border-x sm:border-brass/50 ${TAB_THEMES[tab] ?? ''}`}
+      >
         <main className="min-h-0 flex-1">
           {/* key により、エラー表示はタブを切り替えると解除される */}
           <ErrorBoundary key={tab}>

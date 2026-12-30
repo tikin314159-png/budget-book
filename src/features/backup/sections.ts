@@ -1,6 +1,12 @@
 import { isTalkItems, TALK_QUEUE_KEY } from '../../lib/talkQueue'
 import { DAILY_LOGS_KEY, DAILY_TASKS_KEY } from '../goals/daily/dailyRepository'
-import { EMPTY_DAILY, isDailyLogs, isDailyState } from '../goals/daily/dailyRules'
+import {
+  EMPTY_DAILY,
+  isDailyLogs,
+  isDailyState,
+  upgradeDailyLogs,
+  upgradeDailyState,
+} from '../goals/daily/dailyRules'
 import { isKpis } from '../goals/kpi/kpi'
 import { KPIS_KEY } from '../goals/kpi/kpiRepository'
 import { isReports } from '../goals/reports/report'
@@ -33,8 +39,14 @@ export const BACKUP_SECTIONS: readonly BackupSection[] = [
   { key: MEMOS_KEY, label: 'メモ', isValid: isMemos, fallback: [] },
   { key: GOALS_KEY, label: '目標', isValid: isGoals, fallback: [] },
   { key: KPIS_KEY, label: 'KPI', isValid: isKpis, fallback: [] },
-  { key: DAILY_TASKS_KEY, label: '今日やること', isValid: isDailyState, fallback: EMPTY_DAILY },
-  { key: DAILY_LOGS_KEY, label: '確定履歴', isValid: isDailyLogs, fallback: [] },
+  // 古い形式のタスクも受け付ける（読み込み時に今の形式へ直される）
+  {
+    key: DAILY_TASKS_KEY,
+    label: '今日やること',
+    isValid: (value) => isDailyState(upgradeDailyState(value)),
+    fallback: EMPTY_DAILY,
+  },
+  { key: DAILY_LOGS_KEY, label: '確定履歴', isValid: (value) => isDailyLogs(upgradeDailyLogs(value)), fallback: [] },
   { key: REPORTS_KEY, label: '月次レポート', isValid: isReports, fallback: [] },
   { key: SEEN_REMINDERS_KEY, label: 'リマインドの確認状況', isValid: isSeenReminders, fallback: NOTHING_SEEN },
   { key: TALK_QUEUE_KEY, label: '未読の話', isValid: isTalkItems, fallback: [] },

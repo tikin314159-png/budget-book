@@ -5,11 +5,14 @@ import type { GoalKind } from './goal'
 import { goalText, saveGoals, useGoals } from './goalRepository'
 
 const LABELS: Record<GoalKind, string> = {
-  value: '大切にしている価値観',
+  value: '左の言葉',
+  value2: '右の言葉',
   thisYear: '今年の目標',
-  threeYears: '3年後',
-  fiveYears: '5年後',
+  threeYears: '3年後の姿',
+  fiveYears: '5年後の姿',
 }
+
+const isValueKind = (kind: GoalKind) => kind === 'value' || kind === 'value2'
 
 interface Props {
   title: string
@@ -33,21 +36,25 @@ export function GoalEditModal({ title, kinds, onClose }: Props) {
   }
 
   return (
-    <Modal title={title} onClose={onClose} closeOnBackdrop={false}>
+    <Modal variant="sheet" title={title} onClose={onClose} closeOnBackdrop={false}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        {kinds.map((kind) => (
-          <Field key={kind} label={LABELS[kind]}>
-            {(id) => (
-              <textarea
-                id={id}
-                rows={kind === 'value' ? 2 : 5}
-                value={texts[kind]}
-                onChange={(event) => setTexts({ ...texts, [kind]: event.target.value })}
-                className={`${FIELD_CLASS} block resize-none`}
-              />
-            )}
-          </Field>
-        ))}
+        {kinds.map((kind) => {
+          const props = {
+            value: texts[kind],
+            onChange: (event: { target: { value: string } }) => setTexts({ ...texts, [kind]: event.target.value }),
+          }
+          return (
+            <Field key={kind} label={LABELS[kind]}>
+              {(id) =>
+                isValueKind(kind) ? (
+                  <input id={id} autoComplete="off" {...props} className={`${FIELD_CLASS} h-11`} />
+                ) : (
+                  <textarea id={id} rows={6} {...props} className={`${FIELD_CLASS} block resize-none py-2.5`} />
+                )
+              }
+            </Field>
+          )
+        })}
         <FormFooter canSave failed={failed} />
       </form>
     </Modal>

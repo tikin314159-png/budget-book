@@ -7,6 +7,7 @@
   --color-parchment: #e9ded0;
   --color-muted: #ac9d8d;
   --color-sakura: #edb9c5;
+  --color-gold: #d0b983;
   --font-serif: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', 'Noto Serif CJK JP', serif;
 }
 
@@ -34,6 +35,43 @@
     outline: 2px solid var(--color-sakura);
     outline-offset: 2px;
   }
+}
+
+/*
+ * 目標達成タブの配色（紫寄りのダークチャコール）。
+ * 色の変数を差し替えるだけなので、付けた要素の内側にしか影響しない。
+ */
+@layer components {
+  .theme-night {
+    --color-ink: #232029;
+    --color-panel: #18151f;
+    --color-brass: #5a514f;
+    --color-parchment: #f1ece4;
+    --color-muted: #aea494;
+    --color-sakura: #d9a7b8;
+    --color-gold: #d9b380;
+    color: var(--color-parchment);
+    font-family: 'Hiragino Sans', 'Noto Sans JP', 'Noto Sans CJK JP', 'Yu Gothic UI', sans-serif;
+  }
+
+  .night-backdrop {
+    background:
+      radial-gradient(60% 30% at 50% 42%, rgb(217 167 184 / 7%), transparent),
+      radial-gradient(60% 25% at 90% 95%, rgb(217 179 128 / 6%), transparent),
+      repeating-linear-gradient(rgb(255 255 255 / 2.5%) 0 1px, transparent 1px 49px),
+      linear-gradient(#292633, #201d2a 62%, #120f16);
+  }
+}
+
+/* 目標達成タブの、角丸の二重枠カード */
+@utility double-frame {
+  border: 1px solid var(--color-brass);
+  border-radius: 6px;
+  background-color: var(--color-panel);
+  box-shadow:
+    inset 0 0 0 2px var(--color-panel),
+    inset 0 0 0 3px color-mix(in srgb, var(--color-brass) 45%, transparent),
+    0 3px 10px rgb(0 0 0 / 25%);
 }
 
 /* 細い二重線のアンティーク枠 */
