@@ -6,10 +6,13 @@ export type DateKey = string
 const DAY_MS = 24 * 60 * 60 * 1000
 const CHECK_MS = 30 * 1000
 
-export function toDateKey(date: Date): DateKey {
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
-  return `${date.getFullYear()}-${month}-${day}`
+/** dayStartHour を渡すと、その時刻より前は「前日」として扱う */
+export function toDateKey(date: Date, dayStartHour = 0): DateKey {
+  const shifted = new Date(date)
+  shifted.setHours(shifted.getHours() - dayStartHour)
+  const month = String(shifted.getMonth() + 1).padStart(2, '0')
+  const day = String(shifted.getDate()).padStart(2, '0')
+  return `${shifted.getFullYear()}-${month}-${day}`
 }
 
 export function isDateKey(value: unknown): value is DateKey {
@@ -25,18 +28,18 @@ export function daysBetween(from: DateKey, to: DateKey): number {
 }
 
 /** 今日の日付。日付が変わったときだけ再描画する */
-export function useToday(): DateKey {
-  const [today, setToday] = useState(() => toDateKey(new Date()))
+export function useToday(dayStartHour = 0): DateKey {
+  const [today, setToday] = useState(() => toDateKey(new Date(), dayStartHour))
 
   useEffect(() => {
-    const check = () => setToday(toDateKey(new Date()))
+    const check = () => setToday(toDateKey(new Date(), dayStartHour))
     const timer = window.setInterval(check, CHECK_MS)
     document.addEventListener('visibilitychange', check)
     return () => {
       window.clearInterval(timer)
       document.removeEventListener('visibilitychange', check)
     }
-  }, [])
+  }, [dayStartHour])
 
   return today
 }

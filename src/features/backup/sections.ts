@@ -1,4 +1,12 @@
 import { isTalkItems, TALK_QUEUE_KEY } from '../../lib/talkQueue'
+import { DAILY_LOGS_KEY, DAILY_TASKS_KEY } from '../goals/daily/dailyRepository'
+import { EMPTY_DAILY, isDailyLogs, isDailyState } from '../goals/daily/dailyRules'
+import { isKpis } from '../goals/kpi/kpi'
+import { KPIS_KEY } from '../goals/kpi/kpiRepository'
+import { isReports } from '../goals/reports/report'
+import { REPORTS_KEY } from '../goals/reports/reportRepository'
+import { isGoals } from '../goals/vision/goal'
+import { GOALS_KEY } from '../goals/vision/goalRepository'
 import { BACKGROUND_KEY, OUTFIT_KEY } from '../home/data/settingKeys'
 import { isMemos } from '../memo/data/memo'
 import { MEMOS_KEY } from '../memo/data/memoRepository'
@@ -17,11 +25,17 @@ export interface BackupSection {
 const isString = (value: unknown) => typeof value === 'string'
 
 /**
- * バックアップ対象の一覧。目標達成などのデータは、ここへ1行足すと対象になる。
+ * バックアップ対象の一覧。新しいデータは、ここへ1行足すと対象になる。
+ * その項目を含まない古いバックアップも復元でき、含まれない項目は今のデータが残る。
  * 天気は取り直せる一時データなので含めない。
  */
 export const BACKUP_SECTIONS: readonly BackupSection[] = [
   { key: MEMOS_KEY, label: 'メモ', isValid: isMemos, fallback: [] },
+  { key: GOALS_KEY, label: '目標', isValid: isGoals, fallback: [] },
+  { key: KPIS_KEY, label: 'KPI', isValid: isKpis, fallback: [] },
+  { key: DAILY_TASKS_KEY, label: '今日やること', isValid: isDailyState, fallback: EMPTY_DAILY },
+  { key: DAILY_LOGS_KEY, label: '確定履歴', isValid: isDailyLogs, fallback: [] },
+  { key: REPORTS_KEY, label: '月次レポート', isValid: isReports, fallback: [] },
   { key: SEEN_REMINDERS_KEY, label: 'リマインドの確認状況', isValid: isSeenReminders, fallback: NOTHING_SEEN },
   { key: TALK_QUEUE_KEY, label: '未読の話', isValid: isTalkItems, fallback: [] },
   { key: OUTFIT_KEY, label: '衣装', isValid: isString },

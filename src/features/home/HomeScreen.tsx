@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { TabScreenProps } from '../../app/tabs'
 import { dequeueTalk, useUnreadTalkCount } from '../../lib/talkQueue'
 import { BackupModal } from '../backup/BackupModal'
+import { ReportsModal } from '../goals/reports/ReportsModal'
 import { Character } from './components/Character'
 import { Clock } from './components/Clock'
 import { QuickActions } from './components/QuickActions'
@@ -27,6 +28,7 @@ export function HomeScreen({ onNavigate }: TabScreenProps) {
   const [outfit, nextOutfit] = useCycledChoice(OUTFIT_KEY, OUTFITS)
   const [background, nextBackground] = useCycledChoice(BACKGROUND_KEY, BACKGROUNDS)
   const [backupOpen, setBackupOpen] = useState(false)
+  const [reportsOpen, setReportsOpen] = useState(false)
   const { speech, speak, dismiss } = useSpeech()
   const unreadCount = useUnreadTalkCount()
   const lastReaction = useRef<string>(undefined)
@@ -47,6 +49,11 @@ export function HomeScreen({ onNavigate }: TabScreenProps) {
     const reaction = pickLine(TAP_REACTIONS, lastReaction.current)
     lastReaction.current = reaction.text
     speak(reaction)
+  }
+
+  const handleSpeechAction = () => {
+    if (speech?.action?.target === 'monthlyReports') setReportsOpen(true)
+    dismiss()
   }
 
   return (
@@ -91,9 +98,17 @@ export function HomeScreen({ onNavigate }: TabScreenProps) {
         onNextBackground={nextBackground}
       />
 
-      {!asleep && speech && <SpeechBubble text={speech.text} onDismiss={dismiss} />}
+      {!asleep && speech && (
+        <SpeechBubble
+          text={speech.text}
+          actionLabel={speech.action?.label}
+          onAction={handleSpeechAction}
+          onDismiss={dismiss}
+        />
+      )}
 
       {backupOpen && <BackupModal onClose={() => setBackupOpen(false)} />}
+      {reportsOpen && <ReportsModal onClose={() => setReportsOpen(false)} />}
     </section>
   )
 }

@@ -1,8 +1,9 @@
-import type { Emotion } from '../../../lib/talkQueue'
+import type { Emotion, TalkAction } from '../../../lib/talkQueue'
 
 export interface Line {
   text: string
   emotion: Emotion
+  action?: TalkAction
 }
 
 export type TimeSlot = 'morning' | 'daytime' | 'evening' | 'night' | 'asleep'

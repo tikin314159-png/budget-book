@@ -1,5 +1,6 @@
 import { createPersistentStore, useStore } from '../../../lib/persistentStore'
 import type { DateKey } from '../../../lib/date'
+import { newRecord, patchRecord } from '../../../lib/record'
 import { isMemos, type Memo, type MemoTagId } from './memo'
 
 /**
@@ -16,26 +17,15 @@ export interface MemoInput {
 
 const store = createPersistentStore<Memo[]>(MEMOS_KEY, [], isMemos)
 
-// crypto.randomUUID は https 以外（PCのIPアドレスでスマホから開く場合など）で使えないため自前で作る
-const createId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
-
-function patchMemo(id: string, patch: Partial<Memo>): boolean {
-  const updatedAt = new Date().toISOString()
-  return store.update((memos) => memos.map((memo) => (memo.id === id ? { ...memo, ...patch, updatedAt } : memo)))
-}
-
 export const useMemos = () => useStore(store)
 
 export const getMemos = () => store.get()
 
-export function addMemo(tag: MemoTagId, input: MemoInput): boolean {
-  const now = new Date().toISOString()
-  const memo: Memo = { id: createId(), tag, ...input, done: false, createdAt: now, updatedAt: now }
-  return store.update((memos) => [memo, ...memos])
-}
+export const addMemo = (tag: MemoTagId, input: MemoInput) =>
+  store.update((memos) => [newRecord({ tag, ...input, done: false }), ...memos])
 
-export const editMemo = (id: string, input: MemoInput) => patchMemo(id, input)
+export const editMemo = (id: string, input: MemoInput) => store.update((memos) => patchRecord(memos, id, input))
 
-export const setMemoDone = (id: string, done: boolean) => patchMemo(id, { done })
+export const setMemoDone = (id: string, done: boolean) => store.update((memos) => patchRecord(memos, id, { done }))
 
 export const deleteMemo = (id: string) => store.update((memos) => memos.filter((memo) => memo.id !== id))

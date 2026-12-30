@@ -4,7 +4,9 @@ import { useHashTab } from './app/useHashTab'
 import { BottomNav } from './components/BottomNav'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { BudgetScreen } from './features/budget/BudgetScreen'
+import { useDailyRollover } from './features/goals/daily/useDailyRollover'
 import { GoalsScreen } from './features/goals/GoalsScreen'
+import { useReportTalks } from './features/goals/reports/useReportTalks'
 import { HomeScreen } from './features/home/HomeScreen'
 import { MemoScreen } from './features/memo/MemoScreen'
 import { useReminderTalks } from './features/memo/reminders/useReminderTalks'
@@ -22,6 +24,8 @@ export function App() {
   const [tab, navigate] = useHashTab()
   const Screen = SCREENS[tab]
   useReminderTalks()
+  useReportTalks()
+  useDailyRollover()
 
   return (
     <div className="flex h-dvh items-center justify-center">

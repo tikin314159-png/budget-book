@@ -13,15 +13,25 @@ export type Emotion = (typeof EMOTIONS)[number]
 const PRIORITIES = ['high', 'normal', 'low'] as const
 export type TalkPriority = (typeof PRIORITIES)[number]
 
+/** 吹き出しに添えるボタン。target ごとの開き方はホーム画面が決める */
+export interface TalkAction {
+  target: 'monthlyReports'
+  label: string
+}
+
 export interface TalkItem {
   /** '種類:名前' の形。同じ id の未読は1件にまとめる（内容は新しい方で上書き） */
   id: string
   text: string
   emotion: Emotion
   priority: TalkPriority
+  action?: TalkAction
 }
 
 export const TALK_QUEUE_KEY = 'talkQueue'
+
+const isTalkAction = (action: TalkAction | null) =>
+  action?.target === 'monthlyReports' && typeof action.label === 'string'
 
 export function isTalkItems(value: unknown): value is TalkItem[] {
   return (
@@ -31,7 +41,8 @@ export function isTalkItems(value: unknown): value is TalkItem[] {
         typeof item?.id === 'string' &&
         typeof item.text === 'string' &&
         EMOTIONS.includes(item.emotion) &&
-        PRIORITIES.includes(item.priority),
+        PRIORITIES.includes(item.priority) &&
+        (item.action === undefined || isTalkAction(item.action)),
     )
   )
 }
