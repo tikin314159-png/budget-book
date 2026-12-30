@@ -78,6 +78,8 @@ export function mockGas() {
     requests: [] as { method: string; url: URL; contentType: string | null; body: Row | null }[],
     /** 送信を受け取ってから応答するまでの間に行う処理 */
     beforePostResponse: () => {},
+    /** Discordへの通知だけを失敗させる */
+    discordFails: false,
     override: null as null | (() => Response | Promise<Response>),
   }
   const json = (body: unknown) => new Response(JSON.stringify(body))
@@ -93,6 +95,7 @@ export function mockGas() {
     if (gas.override) return gas.override()
     if ((body?.token ?? url.searchParams.get('token')) !== GAS_TOKEN) return json({ ok: false, error: 'unauthorized' })
 
+    if (body?.action === 'notifyDiscord') return json(gas.discordFails ? { ok: false, error: 'discord' } : { ok: true })
     if (method === 'POST') {
       const payload = body?.payload as { upserts: Row[]; deletes: string[]; fixedCosts: Row[]; baseBalance: number | null }
       const replaced = new Set([...payload.deletes, ...payload.upserts.map(({ id }) => id)])

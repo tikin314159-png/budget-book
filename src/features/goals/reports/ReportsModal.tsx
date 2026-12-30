@@ -1,19 +1,17 @@
-import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Plus, Send } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Button } from '../../../components/Button'
 import { DeleteConfirm, Field, FIELD_CLASS, FormFooter, SaveError } from '../../../components/form'
 import { Modal } from '../../../components/Modal'
-import { isMonthKey, type Report } from './report'
+import { canNotifyDiscord, notifyDiscord } from '../../../lib/gas/discord'
+import { errorText } from '../../../lib/gas/gasClient'
+import { useGasSettings } from '../../../lib/gas/gasSettings'
+import { formatMonth, isMonthKey, reportMessage, type Report, type ReportInput } from './report'
 import { addReport, deleteReport, markReportRead, useReports } from './reportRepository'
 
 type View = { name: 'list' } | { name: 'add' } | { name: 'detail'; id: string }
 
 const LIST_VIEW: View = { name: 'list' }
-
-function formatMonth(month: string): string {
-  const [year, number] = month.split('-').map(Number)
-  return `${year}年${number}月`
-}
 
 /** レポートは前の月を振り返るものなので、対象月の初期値は先月にする */
 function lastMonth(): string {
@@ -70,7 +68,14 @@ function ReportList({ reports, onOpen, onAdd }: { reports: Report[]; onOpen: (re
   )
 }
 
-function ReportForm({ onDone }: { onDone: () => void }) {
+interface ReportFormProps {
+  /** send は、続けてDiscordへ送るか */
+  onSaved: (input: ReportInput, send: boolean) => void
+}
+
+function ReportForm({ onSaved }: ReportFormProps) {
+  const canSend = canNotifyDiscord(useGasSettings())
+  const [send, setSend] = useState(true)
   const [month, setMonth] = useState(lastMonth)
   const [body, setBody] = useState('')
   const [failed, setFailed] = useState(false)
@@ -79,7 +84,8 @@ function ReportForm({ onDone }: { onDone: () => void }) {
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
     if (!canSave) return
-    if (addReport({ month, body: body.trim(), source: 'manual' })) onDone()
+    const input: ReportInput = { month, body: body.trim(), source: 'manual' }
+    if (addReport(input)) onSaved(input, canSend && send)
     else setFailed(true)
   }
 
@@ -109,12 +115,30 @@ function ReportForm({ onDone }: { onDone: () => void }) {
           />
         )}
       </Field>
+      {canSend && (
+        <label className="flex min-h-11 items-center gap-2.5 text-[13px]">
+          <input
+            type="checkbox"
+            checked={send}
+            onChange={(event) => setSend(event.target.checked)}
+            className="size-5 accent-sakura"
+          />
+          保存したらDiscordへも送る
+        </label>
+      )}
       <FormFooter canSave={canSave} failed={failed} />
     </form>
   )
 }
 
-function ReportDetail({ report, onDeleted }: { report: Report; onDeleted: () => void }) {
+interface ReportDetailProps {
+  report: Report
+  sending: boolean
+  onSend: () => void
+  onDeleted: () => void
+}
+
+function ReportDetail({ report, sending, onSend, onDeleted }: ReportDetailProps) {
   const [confirming, setConfirming] = useState(false)
   const [failed, setFailed] = useState(false)
 
@@ -132,6 +156,10 @@ function ReportDetail({ report, onDeleted }: { report: Report; onDeleted: () => 
       >
         {report.body}
       </p>
+      <Button disabled={sending} onClick={onSend}>
+        <Send size={15} strokeWidth={1.75} aria-hidden />
+        Discordへ送る
+      </Button>
       {failed && <SaveError />}
       {confirming ? (
         <DeleteConfirm onCancel={() => setConfirming(false)} onDelete={handleDelete} />
@@ -149,10 +177,43 @@ export function ReportsModal({ onClose }: { onClose: () => void }) {
   const reports = useReports()
   const [view, setView] = useState<View>(LIST_VIEW)
   const opened = view.name === 'detail' ? reports.find((report) => report.id === view.id) : undefined
-  const showList = () => setView(LIST_VIEW)
+  const [sending, setSending] = useState(false)
+  const [message, setMessage] = useState<{ text: string; isError?: boolean } | null>(null)
+
+  /** 前の画面の結果を持ち越さない。送信中の表示だけは残す */
+  const show = (next: View) => {
+    setView(next)
+    if (!sending) setMessage(null)
+  }
+  const showList = () => show(LIST_VIEW)
+
+  /** saved は、保存に続けて送るとき true。送信に失敗しても、保存した内容は残っている */
+  const send = async (report: Pick<Report, 'month' | 'body'>, saved: boolean) => {
+    const label = `${formatMonth(report.month)}のレポート`
+    setSending(true)
+    setMessage({ text: `${label}をDiscordへ送信中です…` })
+    try {
+      await notifyDiscord('report', reportMessage(report))
+      setMessage({ text: `${label}を${saved ? '保存し、' : ''}Discordへ送信しました` })
+    } catch (error) {
+      setMessage(
+        saved
+          ? { text: `${label}を保存しました（Discord送信失敗）` }
+          : { text: `Discordへ送信できませんでした。${errorText(error)}`, isError: true },
+      )
+    } finally {
+      setSending(false)
+    }
+  }
+
+  const handleSaved = (input: ReportInput, sendNow: boolean) => {
+    showList()
+    if (sendNow) void send(input, true)
+    else setMessage({ text: `${formatMonth(input.month)}のレポートを保存しました` })
+  }
 
   const open = (report: Report) => {
-    setView({ name: 'detail', id: report.id })
+    show({ name: 'detail', id: report.id })
     if (report.readAt === null) markReportRead(report.id)
   }
 
@@ -161,15 +222,29 @@ export function ReportsModal({ onClose }: { onClose: () => void }) {
       {view.name === 'add' ? (
         <>
           <BackButton onClick={showList} />
-          <ReportForm onDone={showList} />
+          <ReportForm onSaved={handleSaved} />
         </>
       ) : opened ? (
         <>
           <BackButton onClick={showList} />
-          <ReportDetail report={opened} onDeleted={showList} />
+          <ReportDetail
+            key={opened.id}
+            report={opened}
+            sending={sending}
+            onSend={() => void send(opened, false)}
+            onDeleted={showList}
+          />
         </>
       ) : (
-        <ReportList reports={reports} onOpen={open} onAdd={() => setView({ name: 'add' })} />
+        <ReportList reports={reports} onOpen={open} onAdd={() => show({ name: 'add' })} />
+      )}
+      {message && (
+        <p
+          role={message.isError ? 'alert' : 'status'}
+          className={`mt-3 text-center text-xs ${message.isError ? 'text-[#e59a95]' : 'text-sakura'}`}
+        >
+          {message.text}
+        </p>
       )}
     </Modal>
   )

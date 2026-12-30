@@ -30,7 +30,7 @@
 
 \- 配色：低彩度のダーク背景、細いアンティーク調の枠線、淡い桜ピンクのアクセント
 
-\- 背景画像：`assets/haikei/` フォルダ内の画像をホーム画面の背景として使用し、複数ある場合はホーム画面のボタンで切り替えられるようにする。
+\- 背景画像：`public/images/haikei/` フォルダ内の画像をホーム画面の背景として使用し、複数ある場合はホーム画面のボタンで切り替えられるようにする。
 
 \- スマホ縦画面（幅375px〜430px前後）でスクロール崩れや下部タブ被りが起きないレイアウト。PCブラウザでも中央にスマホ枠サイズで綺麗に表示されること。
 
@@ -42,25 +42,25 @@
 
 \- 立ち絵・表情の描画方式（お面レイヤー重ね合わせ方式）：
 
-&#x20; - すべて同一キャンバスサイズの透過PNGを重ねて表示する（CSSで完全一致配置）。
+&#x20; - すべて同一キャンバスサイズの透過WebPを重ねて表示する（CSSで完全一致配置）。
 
 &#x20; - 通常顔＝ベース立ち絵のみ表示。瞬き・感情変化＝対応するお面パーツを上に重ねる。
 
-&#x20; - ベース衣装（`assets/` に配置済み）：
+&#x20; - ベース衣装（`public/images/` に配置済み）：
 
-&#x20;   - `short\_base.png`（短髪・帽子なし）→ `faces/` を使用
+&#x20;   - `short\_base.webp`（短髪・帽子なし）→ `faces/` を使用
 
-&#x20;   - `short\_hat.png`（短髪・帽子あり）→ `faces\_hat/` を使用
+&#x20;   - `short\_hat.webp`（短髪・帽子あり）→ `faces\_hat/` を使用
 
-&#x20;   - `pajama.png`（パジャマ）→ `faces/` を使い回す
+&#x20;   - `pajama.webp`（パジャマ）→ `faces/` を使い回す
 
 &#x20;   ※今後も新衣装を配列追加だけで増やせるデータ構造にしておく。
 
 &#x20; - 表情パーツ：
 
-&#x20;   - `faces/`：`face\_blink.png`（瞬き）、`face\_smile.png`（笑顔）、`face\_scold.png`（ジト目）、`face\_worry.png`（困り顔）
+&#x20;   - `faces/`：`face\_blink.webp`（瞬き）、`face\_smile.webp`（笑顔）、`face\_scold.webp`（ジト目）、`face\_worry.webp`（困り顔）
 
-&#x20;   - `faces\_hat/`：`facehat\_blink.png`（瞬き）、`facehat\_smile.png`（笑顔）、`facehat\_scold.png`（ジト目）、`facehat\_worry.png`（困り顔）
+&#x20;   - `faces\_hat/`：`facehat\_blink.webp`（瞬き）、`facehat\_smile.webp`（笑顔）、`facehat\_scold.webp`（ジト目）、`facehat\_worry.webp`（困り顔）
 
 &#x20; - まばたきアニメーション（約6秒ごと）あり、呼吸アニメーション（上下揺れ等）は\*\*なし\*\*。
 

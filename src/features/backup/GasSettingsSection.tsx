@@ -1,9 +1,20 @@
-import { Eye, EyeOff, LoaderCircle, PlugZap } from 'lucide-react'
+import { Eye, EyeOff, LoaderCircle, MessageCircle, PlugZap } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '../../components/Button'
 import { Field, FIELD_CLASS } from '../../components/form'
+import { notifyDiscord, saveAutoSend, useAutoSend } from '../../lib/gas/discord'
 import { errorText, gasGet } from '../../lib/gas/gasClient'
 import { getGasSettings, normalizeGasUrl, saveGasSettings } from '../../lib/gas/gasSettings'
+
+type TestKind = 'ping' | 'discord'
+
+const TESTS: Record<TestKind, { run: () => Promise<unknown>; done: string }> = {
+  ping: { run: () => gasGet('ping'), done: '接続できました。設定も保存しました。' },
+  discord: {
+    run: () => notifyDiscord('task', '🌸 桜色の魔女のお部屋からの通知テストです。'),
+    done: 'Discordの #タスク へテスト文を送信しました。設定も保存しました。',
+  },
+}
 
 interface Message {
   text: string
@@ -15,7 +26,8 @@ export function GasSettingsSection() {
   const [url, setUrl] = useState(() => getGasSettings().url)
   const [token, setToken] = useState(() => getGasSettings().token)
   const [tokenShown, setTokenShown] = useState(false)
-  const [testing, setTesting] = useState(false)
+  const [testing, setTesting] = useState<TestKind | null>(null)
+  const autoSend = useAutoSend()
   const [message, setMessage] = useState<Message | null>(null)
 
   /** 保存できたら true */
@@ -37,17 +49,17 @@ export function GasSettingsSection() {
     return true
   }
 
-  const handleTest = async () => {
+  const handleTest = async (kind: TestKind) => {
     if (!save()) return
-    setTesting(true)
+    setTesting(kind)
     setMessage(null)
     try {
-      await gasGet('ping')
-      setMessage({ text: '接続できました。設定も保存しました。' })
+      await TESTS[kind].run()
+      setMessage({ text: TESTS[kind].done })
     } catch (error) {
       setMessage({ text: errorText(error), isError: true })
     } finally {
-      setTesting(false)
+      setTesting(null)
     }
   }
 
@@ -94,13 +106,25 @@ export function GasSettingsSection() {
       </Field>
       <div className="grid grid-cols-2 gap-2">
         <Button onClick={save}>保存する</Button>
-        <Button disabled={testing || url.trim() === ''} onClick={() => void handleTest()}>
-          {testing ? (
+        <Button disabled={testing !== null || url.trim() === ''} onClick={() => void handleTest('ping')}>
+          {testing === 'ping' ? (
             <LoaderCircle size={16} aria-hidden className="animate-spin" />
           ) : (
             <PlugZap size={16} aria-hidden />
           )}
           接続テスト
+        </Button>
+        <Button
+          disabled={testing !== null || url.trim() === ''}
+          onClick={() => void handleTest('discord')}
+          className="col-span-2"
+        >
+          {testing === 'discord' ? (
+            <LoaderCircle size={16} aria-hidden className="animate-spin" />
+          ) : (
+            <MessageCircle size={16} aria-hidden />
+          )}
+          Discord通知テスト
         </Button>
       </div>
       {message && (
@@ -108,6 +132,23 @@ export function GasSettingsSection() {
           {message.text}
         </p>
       )}
+      <button
+        type="button"
+        role="switch"
+        aria-checked={autoSend}
+        onClick={() => {
+          if (!saveAutoSend(!autoSend)) setMessage({ text: '保存できませんでした。', isError: true })
+        }}
+        className="flex min-h-11 items-center justify-between gap-3 text-left text-[13px]"
+      >
+        記録の確定時にDiscordへ自動送信
+        <span
+          aria-hidden
+          className={`flex h-7 w-11 shrink-0 items-center rounded-full p-1 ${autoSend ? 'justify-end bg-mint' : 'bg-brass'}`}
+        >
+          <span className="size-5 rounded-full bg-white" />
+        </span>
+      </button>
       <p className="text-[11px] leading-relaxed text-muted">
         URLと合言葉はこの端末にだけ保存し、バックアップには含めません。
       </p>

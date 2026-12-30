@@ -6,6 +6,14 @@ export const DAY_START_HOUR = 10
 
 export const dayOf = (date: Date): DateKey => toDateKey(date, DAY_START_HOUR)
 
+const WEEKDAY_FORMAT = new Intl.DateTimeFormat('ja-JP', { weekday: 'short' })
+
+/** 例：12月30日（水） */
+export function formatDay(date: DateKey): string {
+  const [, month, day] = date.split('-').map(Number)
+  return `${month}月${day}日（${WEEKDAY_FORMAT.format(new Date(`${date}T00:00:00`))}）`
+}
+
 /** その日を含む期間の初日。週は月曜、月は1日から始まる */
 export function periodStartOf(period: KpiPeriod, day: DateKey): DateKey {
   if (period === 'month') return `${day.slice(0, 7)}-01`

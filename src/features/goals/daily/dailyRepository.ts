@@ -49,12 +49,16 @@ export function rollDailyTasks(): boolean {
   return !isStale(state, today) || closeDay(state, today)
 }
 
-/** 10時を待たずに今日の分を確定する。日付は進めず、この後の追加分も同じ日の記録にまとまる */
-export function submitDailyTasks(): boolean {
+/**
+ * 10時を待たずに今日の分を確定する。日付は進めず、この後の追加分も同じ日の記録にまとまる。
+ * log は確定した日の記録全体。確定するタスクがなかったときは null
+ */
+export function submitDailyTasks(): { saved: boolean; log: DailyLog | null } {
   const state = store.latest()
   // 開いたまま10時をまたいでいたら、押した時点で見えていた前日分だけを確定する
-  if (isStale(state, currentDate())) return rollDailyTasks()
-  return closeDay(state, state.date)
+  const saved = isStale(state, currentDate()) ? rollDailyTasks() : closeDay(state, state.date)
+  const log = saved && state.tasks.length > 0 ? logStore.get().find(({ date }) => date === state.date) : undefined
+  return { saved, log: log ?? null }
 }
 
 /** タスクを書き換え、進捗の差分を紐づけたKPIへ同時に反映する。change が null を返すと削除する */

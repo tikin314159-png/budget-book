@@ -52,13 +52,14 @@ export async function gasGet(action: string, params: Record<string, string> = {}
   return request(`${url}?${new URLSearchParams({ action, token, ...params })}`, { method: 'GET' })
 }
 
-export async function gasPost(action: string, payload: unknown): Promise<GasResponse> {
+/** fields は、token・action と同じ階層に並べて送る */
+export async function gasPost(action: string, fields: Record<string, unknown>): Promise<GasResponse> {
   const { url, token } = requireConfigured(getGasSettings())
   return request(url, {
     method: 'POST',
     // application/json にするとCORSプリフライトが発生し、GASでは失敗する
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ token, action, payload }),
+    body: JSON.stringify({ ...fields, token, action }),
   })
 }
 

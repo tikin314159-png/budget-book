@@ -1,25 +1,20 @@
 import { History, Plus, ScrollText, Send } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '../../../components/Button'
-import { useToday, type DateKey } from '../../../lib/date'
-import { DAY_START_HOUR } from '../calendar'
+import { useToday } from '../../../lib/date'
+import { notifyDiscord, shouldAutoSend } from '../../../lib/gas/discord'
+import { DAY_START_HOUR, formatDay } from '../calendar'
 import { averagePercent } from '../progress/progress'
 import { ProgressRow } from '../progress/ProgressRow'
 import { useReports } from '../reports/reportRepository'
 import { ReportsModal } from '../reports/ReportsModal'
 import { DailyLogModal } from './DailyLogModal'
+import { dailyMessage } from './dailyMessage'
 import { setDailyTaskProgress, submitDailyTasks, useDailyState } from './dailyRepository'
 import type { DailyTask } from './dailyRules'
 import { DailyTaskFormModal } from './DailyTaskFormModal'
 
 type OpenModal = { name: 'form'; task?: DailyTask } | { name: 'log' } | { name: 'reports' }
-
-const WEEKDAY_FORMAT = new Intl.DateTimeFormat('ja-JP', { weekday: 'short' })
-
-function formatDay(date: DateKey): string {
-  const [, month, day] = date.split('-').map(Number)
-  return `${month}月${day}日（${WEEKDAY_FORMAT.format(new Date(`${date}T00:00:00`))}）`
-}
 
 export function DailySection() {
   const { tasks } = useDailyState()
@@ -27,22 +22,38 @@ export function DailySection() {
   const hasUnreadReport = useReports().some((report) => report.readAt === null)
   const [modal, setModal] = useState<OpenModal | null>(null)
   const [message, setMessage] = useState<{ text: string; isError?: boolean } | null>(null)
+  const [sending, setSending] = useState(false)
 
   const handleProgress = (task: DailyTask, current: number) =>
     setMessage(
       setDailyTaskProgress(task.id, current) ? null : { text: '変更を保存できませんでした。', isError: true },
     )
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (tasks.length === 0) {
       setMessage({ text: '送信するタスクがまだありません。' })
       return
     }
-    setMessage(
-      submitDailyTasks()
-        ? { text: '記録を送信しました。「履歴」から確認できます。' }
-        : { text: '記録を保存できませんでした。タスクはそのまま残しています。', isError: true },
-    )
+    // 端末への保存を先に済ませる。この後の通信がどうなっても、履歴は残る
+    const { saved, log } = submitDailyTasks()
+    if (!saved) {
+      setMessage({ text: '記録を保存できませんでした。タスクはそのまま残しています。', isError: true })
+      return
+    }
+    if (!log || !shouldAutoSend()) {
+      setMessage({ text: '履歴を保存しました。「履歴」から確認できます。' })
+      return
+    }
+    setMessage({ text: '履歴を保存しました。Discordへ送信中です…' })
+    setSending(true)
+    try {
+      await notifyDiscord('task', dailyMessage(log))
+      setMessage({ text: '履歴を保存し、Discordへ送信しました' })
+    } catch {
+      setMessage({ text: '履歴を保存しました（Discord送信失敗）' })
+    } finally {
+      setSending(false)
+    }
   }
 
   return (
@@ -102,7 +113,7 @@ export function DailySection() {
           <Plus size={16} aria-hidden />
           タスク追加
         </Button>
-        <Button variant="primary" onClick={handleSubmit}>
+        <Button variant="primary" disabled={sending} onClick={() => void handleSubmit()}>
           <Send size={15} strokeWidth={1.75} aria-hidden />
           記録を送信（確定）
         </Button>

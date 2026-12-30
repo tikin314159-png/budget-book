@@ -1,5 +1,6 @@
 * text=auto
 *.png binary
+*.webp binary
 *.jpeg binary
 *.jpg binary
 CLAUDE.md -text

@@ -1,3 +1,4 @@
+import { DISCORD_AUTO_SEND_KEY, isAutoSend } from '../../lib/gas/discord'
 import { isTalkItems, TALK_QUEUE_KEY } from '../../lib/talkQueue'
 import { EMPTY_FINANCE, isFinance } from '../budget/data/finance'
 import { FINANCE_KEY } from '../budget/data/financeRepository'
@@ -60,6 +61,7 @@ export const BACKUP_SECTIONS: readonly BackupSection[] = [
   { key: NEWS_READ_KEY, label: 'ニュースの既読', isValid: isReadIds, fallback: [] },
   { key: SEEN_DAILY_TALKS_KEY, label: '報告の確認状況', isValid: isSeenDailyTalks, fallback: NO_DAILY_SEEN },
   { key: TALK_QUEUE_KEY, label: '未読の話', isValid: isTalkItems, fallback: [] },
+  { key: DISCORD_AUTO_SEND_KEY, label: 'Discord自動送信の設定', isValid: isAutoSend },
   { key: OUTFIT_KEY, label: '衣装', isValid: isString },
   { key: BACKGROUND_KEY, label: '背景', isValid: isString },
 ]

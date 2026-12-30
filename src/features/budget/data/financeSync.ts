@@ -34,7 +34,7 @@ async function run(push: boolean): Promise<void> {
     let skipped = receive(await gasGet('finance'))
     const sending = latestFinance()
     if (push && hasPending(sending)) {
-      skipped = receive(await gasPost('syncFinance', toPayload(sending)), sending.pending)
+      skipped = receive(await gasPost('syncFinance', { payload: toPayload(sending) }), sending.pending)
     }
     const notice = skipped > 0 ? `シートに、日付か金額を読み取れない明細が${skipped}件あります。` : null
     status.set({ syncing: false, error: null, notice })
