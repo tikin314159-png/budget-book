@@ -3,7 +3,9 @@ import { useId, useRef, useState, type ChangeEvent } from 'react'
 import { Button } from '../../components/Button'
 import { FIELD_CLASS } from '../../components/form'
 import { Modal } from '../../components/Modal'
+import { downloadFile } from '../../lib/download'
 import { createBackup, parseBackup, restoreBackup, type Backup } from './backup'
+import { GasSettingsSection } from './GasSettingsSection'
 import { BACKUP_SECTIONS } from './sections'
 
 const DATE_TIME_FORMAT = new Intl.DateTimeFormat('ja-JP', { dateStyle: 'medium', timeStyle: 'short' })
@@ -19,13 +21,7 @@ function downloadBackup() {
   const stamp = [now.getFullYear(), now.getMonth() + 1, now.getDate(), now.getHours(), now.getMinutes()]
     .map((part) => String(part).padStart(2, '0'))
     .join('')
-  const url = URL.createObjectURL(new Blob([JSON.stringify(createBackup(), null, 2)], { type: 'application/json' }))
-  const link = document.createElement('a')
-  link.href = url
-  link.download = `portal-backup-${stamp}.json`
-  link.click()
-  // すぐ破棄すると保存が始まらないブラウザがあるため、少し待つ
-  window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  downloadFile(`portal-backup-${stamp}.json`, JSON.stringify(createBackup(), null, 2), 'application/json')
 }
 
 /** 復元で置き換わる内容の要約（例：メモ 12件、衣装） */
@@ -167,6 +163,8 @@ export function BackupModal({ onClose }: { onClose: () => void }) {
             {message.text}
           </p>
         )}
+
+        <GasSettingsSection />
       </div>
 
       {pending && (

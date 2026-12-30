@@ -10,7 +10,7 @@ export interface StoredRecord {
 }
 
 // crypto.randomUUID は https 以外（PCのIPアドレスでスマホから開く場合など）で使えないため自前で作る
-const createId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
+export const createId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 
 export function newRecord<T extends object>(fields: T): T & StoredRecord {
   const now = new Date().toISOString()

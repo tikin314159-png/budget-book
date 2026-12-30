@@ -1,4 +1,8 @@
 import { isTalkItems, TALK_QUEUE_KEY } from '../../lib/talkQueue'
+import { EMPTY_FINANCE, isFinance } from '../budget/data/finance'
+import { FINANCE_KEY } from '../budget/data/financeRepository'
+import { isSeenDailyTalks, NO_DAILY_SEEN } from '../dailyTalks/dailyTalkRules'
+import { SEEN_DAILY_TALKS_KEY } from '../dailyTalks/useDailyTalks'
 import { DAILY_LOGS_KEY, DAILY_TASKS_KEY } from '../goals/daily/dailyRepository'
 import {
   EMPTY_DAILY,
@@ -18,6 +22,7 @@ import { isMemos } from '../memo/data/memo'
 import { MEMOS_KEY } from '../memo/data/memoRepository'
 import { isSeenReminders, NOTHING_SEEN } from '../memo/reminders/reminderRules'
 import { SEEN_REMINDERS_KEY } from '../memo/reminders/useReminderTalks'
+import { isReadIds, NEWS_READ_KEY } from '../news/data/newsRepository'
 
 export interface BackupSection {
   /** storage.ts で使う保存キー */
@@ -33,7 +38,8 @@ const isString = (value: unknown) => typeof value === 'string'
 /**
  * バックアップ対象の一覧。新しいデータは、ここへ1行足すと対象になる。
  * その項目を含まない古いバックアップも復元でき、含まれない項目は今のデータが残る。
- * 天気は取り直せる一時データなので含めない。
+ * 天気とニュースは取り直せる一時データなので含めない。
+ * GASのURLと合言葉（gasSettings）は秘密情報なので、ここへ加えないこと。
  */
 export const BACKUP_SECTIONS: readonly BackupSection[] = [
   { key: MEMOS_KEY, label: 'メモ', isValid: isMemos, fallback: [] },
@@ -50,6 +56,9 @@ export const BACKUP_SECTIONS: readonly BackupSection[] = [
   { key: DAILY_LOGS_KEY, label: '確定履歴', isValid: (value) => isDailyLogs(upgradeDailyLogs(value)), fallback: [] },
   { key: REPORTS_KEY, label: '月次レポート', isValid: isReports, fallback: [] },
   { key: SEEN_REMINDERS_KEY, label: 'リマインドの確認状況', isValid: isSeenReminders, fallback: NOTHING_SEEN },
+  { key: FINANCE_KEY, label: '家計簿', isValid: isFinance, fallback: EMPTY_FINANCE },
+  { key: NEWS_READ_KEY, label: 'ニュースの既読', isValid: isReadIds, fallback: [] },
+  { key: SEEN_DAILY_TALKS_KEY, label: '報告の確認状況', isValid: isSeenDailyTalks, fallback: NO_DAILY_SEEN },
   { key: TALK_QUEUE_KEY, label: '未読の話', isValid: isTalkItems, fallback: [] },
   { key: OUTFIT_KEY, label: '衣装', isValid: isString },
   { key: BACKGROUND_KEY, label: '背景', isValid: isString },

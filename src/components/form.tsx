@@ -19,6 +19,34 @@ export function Field({ label, children }: { label: string; children: (id: strin
   )
 }
 
+interface SelectFieldProps {
+  label: string
+  options: readonly string[]
+  value: string
+  onChange: (value: string) => void
+}
+
+/** 文字の選択肢から1つを選ぶ入力欄。選択肢にない値が入っていても、そのまま選べる */
+export function SelectField({ label, options, value, onChange }: SelectFieldProps) {
+  return (
+    <Field label={label}>
+      {(id) => (
+        <select
+          id={id}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          className={`${FIELD_CLASS} h-11`}
+        >
+          {!options.includes(value) && <option value={value}>{value || '未設定'}</option>}
+          {options.map((option) => (
+            <option key={option}>{option}</option>
+          ))}
+        </select>
+      )}
+    </Field>
+  )
+}
+
 interface ChoiceFieldProps<T extends string> {
   label: string
   options: readonly T[]
