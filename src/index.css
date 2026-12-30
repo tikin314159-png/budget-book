@@ -1,0 +1,57 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-ink: #17120f;
+  --color-panel: #211a18;
+  --color-brass: #8a7356;
+  --color-parchment: #e9ded0;
+  --color-muted: #ac9d8d;
+  --color-sakura: #edb9c5;
+  --font-serif: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', 'Noto Serif CJK JP', serif;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    overflow: hidden;
+    background: #0d0a09;
+    color: var(--color-parchment);
+    font-family: var(--font-serif);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-sakura);
+    outline-offset: 2px;
+  }
+}
+
+/* 細い二重線のアンティーク枠 */
+@utility antique-frame {
+  border: 1px solid color-mix(in srgb, var(--color-brass) 75%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--color-brass) 35%, transparent);
+  outline-offset: -4px;
+}
+
+/*
+ * 立ち絵の表示枠。親（character-stage）に収まる最大サイズで、
+ * 常に元画像と同じ縦横比（1536:2540）を保つ。
+ */
+@utility character-stage {
+  container-type: size;
+}
+
+@utility character-canvas {
+  width: min(100cqw, calc(100cqh * 1536 / 2540));
+  aspect-ratio: 1536 / 2540;
+}
