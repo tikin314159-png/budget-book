@@ -20,10 +20,10 @@ export function getTimeSlot(hour: number): TimeSlot {
 export const GREETINGS: Record<Exclude<TimeSlot, 'asleep'>, readonly Line[]> = {
   morning: [
     { text: 'おはようございます。よく眠れましたか？', emotion: 'smile' },
-    { text: 'おはようございます。あなたの一日が穏やかでありますように。', emotion: 'smile' },
+    { text: 'おはようございます。', emotion: 'smile' },
   ],
   daytime: [
-    { text: 'こんにちは。私は薬草の整理をしていました。', emotion: 'normal' },
+    { text: 'こんにちは。私は本の整理をしていました。', emotion: 'normal' },
     { text: 'こんにちは。少し休憩していきませんか？', emotion: 'smile' },
   ],
   evening: [
@@ -32,7 +32,7 @@ export const GREETINGS: Record<Exclude<TimeSlot, 'asleep'>, readonly Line[]> = {
   ],
   night: [
     { text: 'もう遅い時間です。無理をしていませんか？', emotion: 'worry' },
-    { text: '夜更かしは肌にも魔力にもよくありませんよ。', emotion: 'scold' },
+    { text: '夜更かしですか？珍しいですね。', emotion: 'scold' },
   ],
 }
 
@@ -41,7 +41,7 @@ export const TAP_REACTIONS: readonly Line[] = [
   { text: 'くすぐったいです……。', emotion: 'worry' },
   { text: 'ふふ、私に会いに来てくれたんですか？', emotion: 'smile' },
   {
-    text: '用がなくても構いませんよ。私はここで本を読んでいますから、あなたも好きなだけゆっくりしていってください。',
+    text: '今日も好きなだけゆっくりしていってください。',
     emotion: 'smile',
   },
 ]
