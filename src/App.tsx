@@ -7,6 +7,7 @@ import { BudgetScreen } from './features/budget/BudgetScreen'
 import { GoalsScreen } from './features/goals/GoalsScreen'
 import { HomeScreen } from './features/home/HomeScreen'
 import { MemoScreen } from './features/memo/MemoScreen'
+import { useReminderTalks } from './features/memo/reminders/useReminderTalks'
 import { NewsScreen } from './features/news/NewsScreen'
 
 const SCREENS: Record<TabId, ComponentType<TabScreenProps>> = {
@@ -20,6 +21,7 @@ const SCREENS: Record<TabId, ComponentType<TabScreenProps>> = {
 export function App() {
   const [tab, navigate] = useHashTab()
   const Screen = SCREENS[tab]
+  useReminderTalks()
 
   return (
     <div className="flex h-dvh items-center justify-center">

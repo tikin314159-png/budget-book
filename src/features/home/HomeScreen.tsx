@@ -1,8 +1,8 @@
 import { Settings } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { TabScreenProps } from '../../app/tabs'
-import { Modal } from '../../components/Modal'
 import { dequeueTalk, useUnreadTalkCount } from '../../lib/talkQueue'
+import { BackupModal } from '../backup/BackupModal'
 import { Character } from './components/Character'
 import { Clock } from './components/Clock'
 import { QuickActions } from './components/QuickActions'
@@ -10,6 +10,7 @@ import { SpeechBubble } from './components/SpeechBubble'
 import { BACKGROUNDS } from './data/backgrounds'
 import { getTimeSlot, GREETINGS, pickLine, TAP_REACTIONS, type TimeSlot } from './data/lines'
 import { OUTFITS } from './data/outfits'
+import { BACKGROUND_KEY, OUTFIT_KEY } from './data/settingKeys'
 import { useCycledChoice } from './hooks/useCycledChoice'
 import { useNow } from './hooks/useNow'
 import { useSpeech } from './hooks/useSpeech'
@@ -23,9 +24,9 @@ export function HomeScreen({ onNavigate }: TabScreenProps) {
   const slot = getTimeSlot(now.getHours())
   const asleep = slot === 'asleep'
 
-  const [outfit, nextOutfit] = useCycledChoice('outfit', OUTFITS)
-  const [background, nextBackground] = useCycledChoice('background', BACKGROUNDS)
-  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [outfit, nextOutfit] = useCycledChoice(OUTFIT_KEY, OUTFITS)
+  const [background, nextBackground] = useCycledChoice(BACKGROUND_KEY, BACKGROUNDS)
+  const [backupOpen, setBackupOpen] = useState(false)
   const { speech, speak, dismiss } = useSpeech()
   const unreadCount = useUnreadTalkCount()
   const lastReaction = useRef<string>(undefined)
@@ -74,8 +75,8 @@ export function HomeScreen({ onNavigate }: TabScreenProps) {
         </div>
         <button
           type="button"
-          aria-label="設定・バックアップ"
-          onClick={() => setSettingsOpen(true)}
+          aria-label="データ管理（バックアップ・復元）"
+          onClick={() => setBackupOpen(true)}
           className="flex size-11 shrink-0 items-center justify-center text-muted"
         >
           <Settings size={20} strokeWidth={1.5} aria-hidden />
@@ -92,11 +93,7 @@ export function HomeScreen({ onNavigate }: TabScreenProps) {
 
       {!asleep && speech && <SpeechBubble text={speech.text} onDismiss={dismiss} />}
 
-      {settingsOpen && (
-        <Modal title="設定・バックアップ" onClose={() => setSettingsOpen(false)}>
-          <p className="text-sm text-muted">準備中です。</p>
-        </Modal>
-      )}
+      {backupOpen && <BackupModal onClose={() => setBackupOpen(false)} />}
     </section>
   )
 }
