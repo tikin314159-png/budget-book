@@ -6,7 +6,7 @@ export function Clock({ now }: { now: Date }) {
   return (
     <div>
       <p className="text-xs whitespace-nowrap text-muted">{DATE_FORMAT.format(now)}</p>
-      <time dateTime={now.toISOString()} className="flex items-baseline gap-1 tabular-nums">
+      <time dateTime={now.toISOString()} className="flex items-baseline gap-1 font-serif tabular-nums">
         <span className="text-3xl leading-tight">
           {pad(now.getHours())}:{pad(now.getMinutes())}
         </span>

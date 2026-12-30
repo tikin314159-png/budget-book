@@ -8,9 +8,6 @@ import { isAchieved, isProgress, type Progress } from '../progress/progress'
  * 画面にも保存にも依存しない関数だけを置く（後で GAS 側へ移植しやすくするため）。
  */
 
-/** 朝10時までは前日の続きとして扱う */
-export const DAY_START_HOUR = 10
-
 /** none は「なし（維持・雑用）」 */
 export const TASK_TAGS = [...KPI_TAGS, 'none'] as const
 export type TaskTag = (typeof TASK_TAGS)[number]

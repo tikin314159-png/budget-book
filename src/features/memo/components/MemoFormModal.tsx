@@ -1,5 +1,6 @@
-import { useId, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Button } from '../../../components/Button'
+import { Field, FIELD_CLASS, FormFooter } from '../../../components/form'
 import { Modal } from '../../../components/Modal'
 import type { Memo, MemoTagId } from '../data/memo'
 import { addMemo, deleteMemo, editMemo } from '../data/memoRepository'
@@ -12,15 +13,10 @@ interface Props {
   onClose: () => void
 }
 
-const FIELD_CLASS = 'w-full rounded border border-brass/60 bg-ink px-3 py-2 text-base text-parchment'
-
 export function MemoFormModal({ tag, memo, onClose }: Props) {
   const [text, setText] = useState(memo?.text ?? '')
   const [dueDate, setDueDate] = useState(memo?.dueDate ?? '')
-  const [confirmingDelete, setConfirmingDelete] = useState(false)
   const [failed, setFailed] = useState(false)
-  const textId = useId()
-  const dueId = useId()
   const { label } = MEMO_TAGS[tag]
 
   const finish = (saved: boolean) => {
@@ -38,69 +34,45 @@ export function MemoFormModal({ tag, memo, onClose }: Props) {
   return (
     <Modal title={memo ? `${label}を編集` : `${label}を追加`} onClose={onClose} closeOnBackdrop={false}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <div>
-          <label htmlFor={textId} className="mb-1 block text-xs text-muted">
-            内容
-          </label>
-          <textarea
-            id={textId}
-            data-autofocus={memo ? undefined : ''}
-            rows={5}
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-            className={`${FIELD_CLASS} block resize-none`}
-          />
-        </div>
+        <Field label="内容">
+          {(id) => (
+            <textarea
+              id={id}
+              data-autofocus={memo ? undefined : ''}
+              rows={5}
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+              className={`${FIELD_CLASS} block resize-none py-2`}
+            />
+          )}
+        </Field>
 
         {tag === 'reminder' && (
-          <div>
-            <label htmlFor={dueId} className="mb-1 block text-xs text-muted">
-              期限日（任意）
-            </label>
-            <div className="flex gap-2">
-              <input
-                id={dueId}
-                type="date"
-                max="9999-12-31"
-                value={dueDate}
-                onChange={(event) => setDueDate(event.target.value)}
-                className={`${FIELD_CLASS} h-11 min-w-0 flex-1 scheme-dark`}
-              />
-              <Button disabled={!dueDate} onClick={() => setDueDate('')} className="shrink-0">
-                なし
-              </Button>
-            </div>
-          </div>
-        )}
-
-        {failed && (
-          <p role="alert" className="text-xs text-[#e59a95]">
-            保存できませんでした。端末の空き容量やブラウザの設定を確認してください。
-          </p>
-        )}
-
-        {confirmingDelete && memo ? (
-          <div className="flex flex-col gap-2">
-            <p className="text-sm">このメモを削除しますか？元には戻せません。</p>
-            <div className="grid grid-cols-2 gap-2">
-              <Button onClick={() => setConfirmingDelete(false)}>やめる</Button>
-              <Button variant="danger" onClick={() => finish(deleteMemo(memo.id))}>
-                削除する
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <div className="flex gap-2">
-            {memo && (
-              <Button variant="danger" onClick={() => setConfirmingDelete(true)}>
-                削除
-              </Button>
+          <Field label="期限日（任意）">
+            {(id) => (
+              <div className="flex gap-2">
+                <input
+                  id={id}
+                  type="date"
+                  max="9999-12-31"
+                  value={dueDate}
+                  onChange={(event) => setDueDate(event.target.value)}
+                  className={`${FIELD_CLASS} h-11 min-w-0 flex-1 scheme-dark`}
+                />
+                <Button disabled={!dueDate} onClick={() => setDueDate('')} className="shrink-0">
+                  なし
+                </Button>
+              </div>
             )}
-            <Button type="submit" variant="primary" disabled={!text.trim()} className="flex-1">
-              保存
-            </Button>
-          </div>
+          </Field>
         )}
+
+        <FormFooter
+          submitLabel={memo ? '保存する' : '追加する'}
+          canSave={text.trim() !== ''}
+          failed={failed}
+          onDelete={memo && (() => finish(deleteMemo(memo.id)))}
+        />
       </form>
     </Modal>
   )

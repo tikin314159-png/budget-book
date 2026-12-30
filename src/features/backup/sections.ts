@@ -7,8 +7,8 @@ import {
   upgradeDailyLogs,
   upgradeDailyState,
 } from '../goals/daily/dailyRules'
-import { isKpis } from '../goals/kpi/kpi'
-import { KPIS_KEY } from '../goals/kpi/kpiRepository'
+import { isKpiLogs, isKpis, upgradeKpis } from '../goals/kpi/kpi'
+import { KPI_LOGS_KEY, KPIS_KEY } from '../goals/kpi/kpiRepository'
 import { isReports } from '../goals/reports/report'
 import { REPORTS_KEY } from '../goals/reports/reportRepository'
 import { isGoals } from '../goals/vision/goal'
@@ -38,8 +38,9 @@ const isString = (value: unknown) => typeof value === 'string'
 export const BACKUP_SECTIONS: readonly BackupSection[] = [
   { key: MEMOS_KEY, label: 'メモ', isValid: isMemos, fallback: [] },
   { key: GOALS_KEY, label: '目標', isValid: isGoals, fallback: [] },
-  { key: KPIS_KEY, label: 'KPI', isValid: isKpis, fallback: [] },
-  // 古い形式のタスクも受け付ける（読み込み時に今の形式へ直される）
+  // upgrade を通すものは、古い形式も受け付ける（読み込み時に今の形式へ直される）
+  { key: KPIS_KEY, label: 'KPI', isValid: (value) => isKpis(upgradeKpis(value)), fallback: [] },
+  { key: KPI_LOGS_KEY, label: 'KPI履歴', isValid: isKpiLogs, fallback: [] },
   {
     key: DAILY_TASKS_KEY,
     label: '今日やること',

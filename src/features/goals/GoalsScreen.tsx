@@ -1,9 +1,10 @@
 import { Flame, Sparkle } from 'lucide-react'
 import { useState } from 'react'
+import { Button } from '../../components/Button'
 import { useToday } from '../../lib/date'
-import { ActionButton } from './components/ActionButton'
+import { DAY_START_HOUR } from './calendar'
 import { useDailyLogs, useDailyState } from './daily/dailyRepository'
-import { countResults, DAY_START_HOUR } from './daily/dailyRules'
+import { countResults } from './daily/dailyRules'
 import { DailySection } from './daily/DailySection'
 import { KpiCard } from './kpi/KpiCard'
 import type { GoalKind } from './vision/goal'
@@ -35,7 +36,7 @@ export function GoalsScreen() {
   const thisYear = goalText(goals, 'thisYear')
 
   return (
-    <section aria-label="目標達成" className="night-backdrop h-full">
+    <section aria-label="目標達成" className="h-full">
       <h1 className="sr-only">目標達成</h1>
 
       <div
@@ -77,20 +78,14 @@ export function GoalsScreen() {
             </span>
           </button>
           <div className="mt-2 grid grid-cols-2 gap-2">
-            <ActionButton
-              onClick={() => setEditing({ title: '5年後', kinds: ['fiveYears'] })}
-              className="h-9 text-[13px]"
-            >
+            <Button size="sm" onClick={() => setEditing({ title: '5年後', kinds: ['fiveYears'] })}>
               <Sparkle size={11} fill="currentColor" aria-hidden className={GLOW_CLASS} />
               5年後
-            </ActionButton>
-            <ActionButton
-              onClick={() => setEditing({ title: '3年後', kinds: ['threeYears'] })}
-              className="h-9 text-[13px]"
-            >
+            </Button>
+            <Button size="sm" onClick={() => setEditing({ title: '3年後', kinds: ['threeYears'] })}>
               <Sparkle size={11} fill="currentColor" aria-hidden className={GLOW_CLASS} />
               3年後
-            </ActionButton>
+            </Button>
           </div>
         </section>
 

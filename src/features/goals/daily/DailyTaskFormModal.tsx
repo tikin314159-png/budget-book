@@ -1,7 +1,7 @@
 import { ChevronDown } from 'lucide-react'
 import { useId, useState, type FormEvent } from 'react'
+import { ChoiceField, Field, FIELD_CLASS, FormFooter } from '../../../components/form'
 import { Modal } from '../../../components/Modal'
-import { ChoiceField, Field, FIELD_CLASS, FormFooter } from '../components/form'
 import type { Kpi, KpiPeriod } from '../kpi/kpi'
 import { useKpis } from '../kpi/kpiRepository'
 import { buildProgress } from '../progress/progress'
@@ -117,7 +117,7 @@ export function DailyTaskFormModal({ task, onClose }: Props) {
   }
 
   return (
-    <Modal variant="sheet" title={task ? 'タスク編集' : 'タスク追加'} onClose={onClose} closeOnBackdrop={false}>
+    <Modal title={task ? 'タスク編集' : 'タスク追加'} onClose={onClose} closeOnBackdrop={false}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-3">
         <Field label="タイトル">
           {(id) => (

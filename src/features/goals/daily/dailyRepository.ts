@@ -1,11 +1,10 @@
-import { toDateKey } from '../../../lib/date'
 import { commitAll, createPersistentStore, useStore } from '../../../lib/persistentStore'
 import { newRecord } from '../../../lib/record'
-import { latestKpis, stageKpis } from '../kpi/kpiRepository'
+import { dayOf } from '../calendar'
+import { latestKpis, rollKpis, stageKpis } from '../kpi/kpiRepository'
 import {
   addToLogs,
   carryOver,
-  DAY_START_HOUR,
   EMPTY_DAILY,
   isDailyLogs,
   isDailyState,
@@ -32,7 +31,7 @@ export const useDailyState = () => useStore(store)
 /** 新しい日が先頭 */
 export const useDailyLogs = () => useStore(logStore)
 
-const currentDate = () => toDateKey(new Date(), DAY_START_HOUR)
+const currentDate = () => dayOf(new Date())
 
 /** 今あるタスクを履歴へ確定し、残すタスクだけを date の分として用意する */
 function closeDay(state: DailyState, date: DailyState['date']): boolean {
@@ -60,7 +59,7 @@ export function submitDailyTasks(): boolean {
 
 /** タスクを書き換え、進捗の差分を紐づけたKPIへ同時に反映する。change が null を返すと削除する */
 function changeTask(id: string, change: (task: DailyTask) => DailyTask | null): boolean {
-  if (!rollDailyTasks()) return false
+  if (!rollDailyTasks() || !rollKpis()) return false
   const state = store.latest()
   const before = state.tasks.find((task) => task.id === id)
   if (!before) return true
@@ -76,7 +75,13 @@ function changeTask(id: string, change: (task: DailyTask) => DailyTask | null): 
 export const addDailyTask = (input: DailyTaskInput) =>
   rollDailyTasks() && store.update((state) => ({ ...state, tasks: [...state.tasks, newRecord(input)] }))
 
-export const editDailyTask = (id: string, input: DailyTaskInput) => changeTask(id, (task) => ({ ...task, ...input }))
+export const editDailyTask = (id: string, input: DailyTaskInput) =>
+  changeTask(id, (task) => ({
+    ...task,
+    ...input,
+    // 編集中に日付が替わっていても、前日の進捗を持ち込まない
+    current: task.type === input.type ? task.current : 0,
+  }))
 
 export function setDailyTaskProgress(id: string, current: number): boolean {
   // 開いたまま10時をまたいでいたら、前日の進捗を元にした値なので日付の切替だけを行う

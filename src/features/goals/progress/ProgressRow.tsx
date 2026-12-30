@@ -56,7 +56,7 @@ function CountControl({ item, onChangeCurrent }: ControlProps) {
         onClick={() => onChangeCurrent(item.current + 1)}
         className={STEP_CLASS}
       >
-        <span className="flex size-8 items-center justify-center rounded-md bg-sakura text-[#2b1a26]">
+        <span className="flex size-8 items-center justify-center rounded-md bg-sakura text-plum">
           <Plus size={15} aria-hidden />
         </span>
       </button>

@@ -43,13 +43,13 @@ export function MemoScreen() {
     <section aria-label="メモ" className="flex h-full flex-col">
       <h1 className="sr-only">メモ</h1>
 
-      <div className="grid shrink-0 grid-cols-2 gap-2 border-b border-brass/40 p-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+      <div className="grid shrink-0 grid-cols-2 gap-2 border-b border-brass/60 p-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
         {MEMO_TAG_IDS.map((id) => (
           <button
             key={id}
             type="button"
             onClick={() => openAddForm(id)}
-            className={`flex h-10 items-center justify-center gap-1 rounded border border-brass/60 bg-panel text-[13px] ${MEMO_TAGS[id].textClass}`}
+            className={`flex h-10 items-center justify-center gap-1 double-frame text-[13px] ${MEMO_TAGS[id].textClass}`}
           >
             <Plus size={14} aria-hidden />
             {MEMO_TAGS[id].label}
@@ -71,7 +71,7 @@ export function MemoScreen() {
         )}
       </div>
 
-      <div className="flex max-h-[55%] shrink-0 flex-col border-t border-brass/60 bg-[#1c1617]">
+      <div className="flex max-h-[55%] shrink-0 flex-col border-t border-brass bg-panel">
         <button
           type="button"
           aria-expanded={holdOpen}

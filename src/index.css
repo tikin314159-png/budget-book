@@ -1,14 +1,21 @@
 @import 'tailwindcss';
 
+/*
+ * アプリ全体の配色（紫寄りのダークチャコール＋桜ピンク）。
+ * 背景は night、カードは panel、入力欄は ink、枠線は brass。plum は桜色の上に載せる文字。
+ */
 @theme {
-  --color-ink: #17120f;
-  --color-panel: #211a18;
-  --color-brass: #8a7356;
-  --color-parchment: #e9ded0;
-  --color-muted: #ac9d8d;
-  --color-sakura: #edb9c5;
-  --color-gold: #d0b983;
+  --color-night: #100e16;
+  --color-panel: #18151f;
+  --color-ink: #232029;
+  --color-brass: #5a514f;
+  --color-parchment: #f1ece4;
+  --color-muted: #aea494;
+  --color-sakura: #d9a7b8;
+  --color-plum: #2b1a26;
+  --color-gold: #d9b380;
   --font-serif: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', 'Noto Serif CJK JP', serif;
+  --font-sans: 'Hiragino Sans', 'Noto Sans JP', 'Noto Sans CJK JP', 'Yu Gothic UI', sans-serif;
 }
 
 @layer base {
@@ -20,9 +27,9 @@
 
   body {
     overflow: hidden;
-    background: #0d0a09;
+    background: #0a090e;
     color: var(--color-parchment);
-    font-family: var(--font-serif);
+    font-family: var(--font-sans);
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -37,33 +44,16 @@
   }
 }
 
-/*
- * 目標達成タブの配色（紫寄りのダークチャコール）。
- * 色の変数を差し替えるだけなので、付けた要素の内側にしか影響しない。
- */
-@layer components {
-  .theme-night {
-    --color-ink: #232029;
-    --color-panel: #18151f;
-    --color-brass: #5a514f;
-    --color-parchment: #f1ece4;
-    --color-muted: #aea494;
-    --color-sakura: #d9a7b8;
-    --color-gold: #d9b380;
-    color: var(--color-parchment);
-    font-family: 'Hiragino Sans', 'Noto Sans JP', 'Noto Sans CJK JP', 'Yu Gothic UI', sans-serif;
-  }
-
-  .night-backdrop {
-    background:
-      radial-gradient(60% 30% at 50% 42%, rgb(217 167 184 / 7%), transparent),
-      radial-gradient(60% 25% at 90% 95%, rgb(217 179 128 / 6%), transparent),
-      repeating-linear-gradient(rgb(255 255 255 / 2.5%) 0 1px, transparent 1px 49px),
-      linear-gradient(#292633, #201d2a 62%, #120f16);
-  }
+/* 各タブの背景。淡い光と、ごく薄い横線を重ねる */
+@utility night-backdrop {
+  background:
+    radial-gradient(60% 30% at 50% 42%, rgb(217 167 184 / 7%), transparent),
+    radial-gradient(60% 25% at 90% 95%, rgb(217 179 128 / 6%), transparent),
+    repeating-linear-gradient(rgb(255 255 255 / 2.5%) 0 1px, transparent 1px 49px),
+    linear-gradient(#292633, #201d2a 62%, #120f16);
 }
 
-/* 目標達成タブの、角丸の二重枠カード */
+/* 角丸の二重枠カード */
 @utility double-frame {
   border: 1px solid var(--color-brass);
   border-radius: 6px;
@@ -72,13 +62,6 @@
     inset 0 0 0 2px var(--color-panel),
     inset 0 0 0 3px color-mix(in srgb, var(--color-brass) 45%, transparent),
     0 3px 10px rgb(0 0 0 / 25%);
-}
-
-/* 細い二重線のアンティーク枠 */
-@utility antique-frame {
-  border: 1px solid color-mix(in srgb, var(--color-brass) 75%, transparent);
-  outline: 1px solid color-mix(in srgb, var(--color-brass) 35%, transparent);
-  outline-offset: -4px;
 }
 
 /*

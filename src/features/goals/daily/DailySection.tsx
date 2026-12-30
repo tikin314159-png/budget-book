@@ -1,14 +1,15 @@
 import { History, Plus, ScrollText, Send } from 'lucide-react'
 import { useState } from 'react'
+import { Button } from '../../../components/Button'
 import { useToday, type DateKey } from '../../../lib/date'
-import { ActionButton } from '../components/ActionButton'
+import { DAY_START_HOUR } from '../calendar'
 import { averagePercent } from '../progress/progress'
 import { ProgressRow } from '../progress/ProgressRow'
 import { useReports } from '../reports/reportRepository'
 import { ReportsModal } from '../reports/ReportsModal'
 import { DailyLogModal } from './DailyLogModal'
 import { setDailyTaskProgress, submitDailyTasks, useDailyState } from './dailyRepository'
-import { DAY_START_HOUR, type DailyTask } from './dailyRules'
+import type { DailyTask } from './dailyRules'
 import { DailyTaskFormModal } from './DailyTaskFormModal'
 
 type OpenModal = { name: 'form'; task?: DailyTask } | { name: 'log' } | { name: 'reports' }
@@ -19,8 +20,6 @@ function formatDay(date: DateKey): string {
   const [, month, day] = date.split('-').map(Number)
   return `${month}月${day}日（${WEEKDAY_FORMAT.format(new Date(`${date}T00:00:00`))}）`
 }
-
-const SMALL_BUTTON_CLASS = 'relative h-9 px-2.5 text-xs'
 
 export function DailySection() {
   const { tasks } = useDailyState()
@@ -58,11 +57,11 @@ export function DailySection() {
             <span className="sr-only">達成率</span>
             {averagePercent(tasks)}%
           </span>
-          <ActionButton onClick={() => setModal({ name: 'log' })} className={SMALL_BUTTON_CLASS}>
+          <Button size="sm" onClick={() => setModal({ name: 'log' })}>
             <History size={14} strokeWidth={1.75} aria-hidden />
             履歴
-          </ActionButton>
-          <ActionButton onClick={() => setModal({ name: 'reports' })} className={SMALL_BUTTON_CLASS}>
+          </Button>
+          <Button size="sm" onClick={() => setModal({ name: 'reports' })} className="relative">
             <ScrollText size={14} strokeWidth={1.75} aria-hidden />
             月次レポート
             {hasUnreadReport && (
@@ -70,7 +69,7 @@ export function DailySection() {
                 <span className="sr-only">（未読あり）</span>
               </span>
             )}
-          </ActionButton>
+          </Button>
         </div>
       </header>
 
@@ -99,14 +98,14 @@ export function DailySection() {
       )}
 
       <div className="grid grid-cols-2 gap-2">
-        <ActionButton onClick={() => setModal({ name: 'form' })}>
+        <Button onClick={() => setModal({ name: 'form' })}>
           <Plus size={16} aria-hidden />
           タスク追加
-        </ActionButton>
-        <ActionButton variant="filled" onClick={handleSubmit}>
+        </Button>
+        <Button variant="primary" onClick={handleSubmit}>
           <Send size={15} strokeWidth={1.75} aria-hidden />
           記録を送信（確定）
-        </ActionButton>
+        </Button>
       </div>
 
       {modal?.name === 'form' && <DailyTaskFormModal task={modal.task} onClose={() => setModal(null)} />}

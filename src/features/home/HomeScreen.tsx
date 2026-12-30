@@ -64,7 +64,7 @@ export function HomeScreen({ onNavigate }: TabScreenProps) {
         draggable={false}
         className="absolute inset-0 size-full object-cover select-none"
       />
-      <div className="absolute inset-0 bg-linear-to-b from-ink/80 via-ink/15 to-ink/50" />
+      <div className="absolute inset-0 bg-linear-to-b from-night/80 via-night/15 to-night/50" />
 
       {!asleep && (
         <Character

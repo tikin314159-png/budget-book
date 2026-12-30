@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
+import { ChoiceField, Field, FIELD_CLASS, FormFooter } from '../../../components/form'
 import { Modal } from '../../../components/Modal'
-import { ChoiceField, Field, FIELD_CLASS, FormFooter } from '../components/form'
 import { buildProgress, parseAmount } from '../progress/progress'
 import { ProgressFields } from '../progress/ProgressFields'
 import { useProgressFields } from '../progress/useProgressFields'
@@ -37,11 +37,11 @@ export function KpiFormModal({ period: initialPeriod, kpi, onClose }: Props) {
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
-    if (input) finish(kpi ? editKpi(kpi.id, input) : addKpi(input))
+    if (input) finish(kpi ? editKpi(kpi, input) : addKpi(input))
   }
 
   return (
-    <Modal variant="sheet" title={kpi ? 'KPI編集' : 'KPI追加'} onClose={onClose} closeOnBackdrop={false}>
+    <Modal title={kpi ? 'KPI編集' : 'KPI追加'} onClose={onClose} closeOnBackdrop={false}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-3">
         <Field label="タイトル">
           {(id) => (

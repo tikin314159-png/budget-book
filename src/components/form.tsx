@@ -1,5 +1,5 @@
 import { useId, useState, type ReactNode } from 'react'
-import { ActionButton } from './ActionButton'
+import { Button } from './Button'
 
 export const FIELD_CLASS =
   'w-full rounded-md border border-brass bg-ink px-3 text-base text-parchment placeholder:text-muted/65 focus:border-sakura focus:outline-3 focus:outline-offset-0 focus:outline-sakura/30'
@@ -39,7 +39,7 @@ export function ChoiceField<T extends string>({ label, options, labels, notes, v
         {options.map((option) => (
           <label
             key={option}
-            className="flex min-h-12 flex-1 basis-0 cursor-pointer flex-col items-center justify-center rounded-md border border-brass bg-ink px-1 text-center text-xs leading-snug text-muted has-checked:border-sakura has-checked:bg-sakura has-checked:font-medium has-checked:text-[#2b1a26] has-focus-visible:outline-3 has-focus-visible:outline-sakura/40"
+            className="flex min-h-12 flex-1 basis-0 cursor-pointer flex-col items-center justify-center rounded-md border border-brass bg-ink px-1 text-center text-xs leading-snug text-muted has-checked:border-sakura has-checked:bg-sakura has-checked:font-medium has-checked:text-plum has-focus-visible:outline-3 has-focus-visible:outline-sakura/40"
           >
             <input
               type="radio"
@@ -92,18 +92,18 @@ export function FormFooter({ submitLabel = '保存する', canSave, failed, onDe
         <DeleteConfirm note={deleteNote} onCancel={() => setConfirming(false)} onDelete={() => onDelete?.()} />
       ) : (
         <div className="flex flex-col gap-2">
-          <ActionButton
+          <Button
             type="submit"
-            variant="filled"
+            variant="primary"
             onClick={(event) => {
               if (canSave) return
               event.preventDefault()
               setShowProblem(true)
             }}
-            className="h-10 w-full text-sm"
+            className="w-full"
           >
             {submitLabel}
-          </ActionButton>
+          </Button>
           {onDelete && (
             <button type="button" onClick={() => setConfirming(true)} className="h-10 text-xs text-[#e59a95]">
               削除
@@ -126,10 +126,10 @@ export function DeleteConfirm({ note, onCancel, onDelete }: DeleteConfirmProps) 
     <div className="flex flex-col gap-2">
       <p className="text-[13px]">削除しますか？元には戻せません。{note}</p>
       <div className="grid grid-cols-2 gap-2">
-        <ActionButton onClick={onCancel}>やめる</ActionButton>
-        <ActionButton variant="danger" onClick={onDelete}>
+        <Button onClick={onCancel}>やめる</Button>
+        <Button variant="danger" onClick={onDelete}>
           削除する
-        </ActionButton>
+        </Button>
       </div>
     </div>
   )

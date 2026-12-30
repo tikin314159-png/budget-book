@@ -1,8 +1,8 @@
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
+import { Button } from '../../../components/Button'
+import { DeleteConfirm, Field, FIELD_CLASS, FormFooter, SaveError } from '../../../components/form'
 import { Modal } from '../../../components/Modal'
-import { ActionButton } from '../components/ActionButton'
-import { DeleteConfirm, Field, FIELD_CLASS, FormFooter, SaveError } from '../components/form'
 import { isMonthKey, type Report } from './report'
 import { addReport, deleteReport, markReportRead, useReports } from './reportRepository'
 
@@ -62,10 +62,10 @@ function ReportList({ reports, onOpen, onAdd }: { reports: Report[]; onOpen: (re
       ) : (
         <p className="text-sm text-muted">レポートはまだありません。</p>
       )}
-      <ActionButton onClick={onAdd}>
+      <Button onClick={onAdd}>
         <Plus size={14} aria-hidden />
         貼り付けて追加
-      </ActionButton>
+      </Button>
     </div>
   )
 }
@@ -136,9 +136,9 @@ function ReportDetail({ report, onDeleted }: { report: Report; onDeleted: () => 
       {confirming ? (
         <DeleteConfirm onCancel={() => setConfirming(false)} onDelete={handleDelete} />
       ) : (
-        <ActionButton variant="danger" onClick={() => setConfirming(true)} className="h-10 self-start px-5 text-xs">
+        <Button variant="danger" size="sm" onClick={() => setConfirming(true)} className="self-start">
           削除
-        </ActionButton>
+        </Button>
       )}
     </article>
   )
@@ -157,7 +157,7 @@ export function ReportsModal({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <Modal variant="sheet" title="月次総評レポート" onClose={onClose} closeOnBackdrop={view.name !== 'add'}>
+    <Modal title="月次総評レポート" onClose={onClose} closeOnBackdrop={view.name !== 'add'}>
       {view.name === 'add' ? (
         <>
           <BackButton onClick={showList} />

@@ -1,12 +1,13 @@
 import { ClipboardCopy, ClipboardPaste, Download, Upload } from 'lucide-react'
 import { useId, useRef, useState, type ChangeEvent } from 'react'
 import { Button } from '../../components/Button'
+import { FIELD_CLASS } from '../../components/form'
 import { Modal } from '../../components/Modal'
 import { createBackup, parseBackup, restoreBackup, type Backup } from './backup'
 import { BACKUP_SECTIONS } from './sections'
 
 const DATE_TIME_FORMAT = new Intl.DateTimeFormat('ja-JP', { dateStyle: 'medium', timeStyle: 'short' })
-const TEXTAREA_CLASS = 'block w-full resize-none rounded border border-brass/60 bg-ink px-3 py-2 font-mono text-base'
+const TEXTAREA_CLASS = `${FIELD_CLASS} block resize-none py-2 font-mono`
 
 interface Message {
   text: string
@@ -107,7 +108,7 @@ export function BackupModal({ onClose }: { onClose: () => void }) {
     <Modal title="データ管理" onClose={onClose} closeOnBackdrop={false}>
       <div className="flex flex-col gap-5">
         <section className="flex flex-col gap-2">
-          <h3 className="text-sm">バックアップ</h3>
+          <h3 className="font-serif text-sm tracking-wider">バックアップ</h3>
           <Button onClick={handleDownload}>
             <Download size={16} aria-hidden />
             JSONファイルに保存
@@ -128,8 +129,8 @@ export function BackupModal({ onClose }: { onClose: () => void }) {
           )}
         </section>
 
-        <section className="flex flex-col gap-2 border-t border-brass/40 pt-4">
-          <h3 className="text-sm">復元</h3>
+        <section className="flex flex-col gap-2 border-t border-brass/70 pt-4">
+          <h3 className="font-serif text-sm tracking-wider">復元</h3>
           <Button onClick={() => fileInput.current?.click()}>
             <Upload size={16} aria-hidden />
             JSONファイルを読み込む
@@ -172,7 +173,7 @@ export function BackupModal({ onClose }: { onClose: () => void }) {
         <Modal title="上書きの確認" onClose={() => setPending(null)}>
           <div className="flex flex-col gap-3 text-sm">
             <p>今のデータを、次のバックアップで上書きします。元には戻せません。</p>
-            <dl className="rounded border border-brass/40 p-3 text-xs">
+            <dl className="rounded-md border border-brass bg-ink p-3 text-xs">
               <dt className="text-muted">バックアップの日時</dt>
               <dd className="mb-2">{DATE_TIME_FORMAT.format(new Date(pending.exportedAt))}</dd>
               <dt className="text-muted">バックアップの内容</dt>

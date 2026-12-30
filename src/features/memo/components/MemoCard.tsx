@@ -19,7 +19,7 @@ export function MemoCard({ memo, today, onEdit, onToggleDone }: Props) {
 
   return (
     <article
-      className={`flex min-w-0 flex-col rounded border border-l-2 border-brass/45 bg-panel ${tag.edgeClass} ${memo.done ? 'opacity-55' : ''}`}
+      className={`flex min-w-0 flex-col rounded-md border border-l-2 border-brass bg-panel ${tag.edgeClass} ${memo.done ? 'opacity-55' : ''}`}
     >
       <div className={`flex h-9 items-center gap-1.5 pl-2.5 text-[10px] ${tag.textClass}`}>
         <tag.icon size={12} strokeWidth={1.75} aria-hidden />

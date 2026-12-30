@@ -10,7 +10,7 @@ interface Props {
 
 export function SpeechBubble({ text, actionLabel, onAction, onDismiss }: Props) {
   return (
-    <div className="antique-frame absolute inset-x-3 bottom-3 z-20 rounded bg-panel/95">
+    <div className="double-frame absolute inset-x-3 bottom-3 z-20 font-serif">
       <button type="button" onClick={onDismiss} className="block w-full px-5 py-4 text-left -outline-offset-4">
         <span className="mb-1 block text-xs text-sakura">桜色の魔女</span>
         <span role="status" className="block text-[15px] leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap">
@@ -20,7 +20,7 @@ export function SpeechBubble({ text, actionLabel, onAction, onDismiss }: Props) 
       </button>
       {actionLabel && (
         <div className="px-5 pb-4">
-          <Button variant="primary" onClick={onAction} className="w-full">
+          <Button variant="primary" onClick={onAction} className="w-full font-sans">
             {actionLabel}
           </Button>
         </div>

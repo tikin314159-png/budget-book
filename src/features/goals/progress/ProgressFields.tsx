@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ChoiceField, Field, FIELD_CLASS } from '../components/form'
+import { ChoiceField, Field, FIELD_CLASS } from '../../../components/form'
 import { PROGRESS_TYPES } from './progress'
 import { PROGRESS_TYPE_LABELS, PROGRESS_TYPE_NOTES } from './progressLabels'
 import type { ProgressFieldsState } from './useProgressFields'

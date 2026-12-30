@@ -9,7 +9,7 @@ export function BottomNav({ current, onNavigate }: Props) {
   return (
     <nav
       aria-label="メインメニュー"
-      className="shrink-0 border-t border-brass/60 bg-panel pb-[env(safe-area-inset-bottom)]"
+      className="shrink-0 border-t border-brass bg-night pb-[env(safe-area-inset-bottom)]"
     >
       <ul className="grid h-16 grid-cols-5">
         {TABS.map(({ id, label, icon: Icon }) => {
@@ -20,10 +20,11 @@ export function BottomNav({ current, onNavigate }: Props) {
                 type="button"
                 aria-current={active ? 'page' : undefined}
                 onClick={() => onNavigate(id)}
-                className={`flex h-full w-full flex-col items-center justify-center gap-1 border-t-2 -outline-offset-4 ${
-                  active ? 'border-sakura text-sakura' : 'border-transparent text-muted'
+                className={`relative flex h-full w-full flex-col items-center justify-center gap-1 -outline-offset-4 ${
+                  active ? 'text-sakura' : 'text-muted'
                 }`}
               >
+                {active && <span aria-hidden className="absolute -top-px h-0.5 w-7 bg-sakura" />}
                 <Icon size={21} strokeWidth={1.5} aria-hidden />
                 <span className="text-[11px] whitespace-nowrap">{label}</span>
               </button>

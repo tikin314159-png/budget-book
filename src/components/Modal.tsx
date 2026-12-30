@@ -1,27 +1,8 @@
 import { X } from 'lucide-react'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 
-const VARIANTS = {
-  dialog: {
-    dialog: 'm-auto w-[calc(100%-3rem)] max-w-[360px] rounded border border-brass',
-    body: 'p-5',
-    header: 'mb-4',
-    title: 'text-lg text-sakura',
-    close: '-m-2 size-11 text-muted',
-  },
-  /** 画面下からせり上がる、目標達成タブの配色のモーダル */
-  sheet: {
-    dialog: 'theme-night double-frame mx-auto mt-auto mb-0 w-full max-w-[430px] max-h-[96dvh] sm:my-auto',
-    body: 'px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]',
-    header: 'mb-2',
-    title: 'font-serif text-lg tracking-wider',
-    close: 'size-10 shrink-0 rounded-md border border-brass bg-ink',
-  },
-}
-
 interface Props {
   title: string
-  variant?: keyof typeof VARIANTS
   onClose: () => void
   /** 入力中の内容を誤タップで失わないよう、入力モーダルでは false にする */
   closeOnBackdrop?: boolean
@@ -29,11 +10,11 @@ interface Props {
 }
 
 /**
- * 表示したい間だけマウントして使う。Escキー・背景タップ・×ボタンで閉じる。
+ * 画面下に開くモーダル（PCでは中央）。表示したい間だけマウントして使う。
+ * Escキー・背景タップ・×ボタンで閉じる。
  * data-autofocus を付けた要素があれば、開いたときに選択する。
  */
-export function Modal({ title, variant = 'dialog', onClose, closeOnBackdrop = true, children }: Props) {
-  const styles = VARIANTS[variant]
+export function Modal({ title, onClose, closeOnBackdrop = true, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   const pressedBackdrop = useRef(false)
   const titleId = useId()
@@ -59,18 +40,18 @@ export function Modal({ title, variant = 'dialog', onClose, closeOnBackdrop = tr
         // 文字を選択したまま枠外で指を離した場合は閉じない
         if (closeOnBackdrop && pressedBackdrop.current && event.target === ref.current) onClose()
       }}
-      className={`bg-panel text-parchment backdrop:bg-black/65 ${styles.dialog}`}
+      className="double-frame mx-auto mt-auto mb-0 max-h-[96dvh] w-full max-w-[430px] font-sans text-parchment backdrop:bg-black/65 sm:my-auto"
     >
-      <div className={styles.body}>
-        <header className={`flex items-center justify-between ${styles.header}`}>
-          <h2 id={titleId} className={styles.title}>
+      <div className="px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <header className="mb-2 flex items-center justify-between">
+          <h2 id={titleId} className="font-serif text-lg tracking-wider">
             {title}
           </h2>
           <button
             type="button"
             aria-label="閉じる"
             onClick={onClose}
-            className={`flex items-center justify-center ${styles.close}`}
+            className="flex size-10 shrink-0 items-center justify-center rounded-md border border-brass bg-ink"
           >
             <X size={20} aria-hidden />
           </button>

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
+import { Field, FIELD_CLASS, FormFooter } from '../../../components/form'
 import { Modal } from '../../../components/Modal'
-import { Field, FIELD_CLASS, FormFooter } from '../components/form'
 import type { GoalKind } from './goal'
 import { goalText, saveGoals, useGoals } from './goalRepository'
 
@@ -36,7 +36,7 @@ export function GoalEditModal({ title, kinds, onClose }: Props) {
   }
 
   return (
-    <Modal variant="sheet" title={title} onClose={onClose} closeOnBackdrop={false}>
+    <Modal title={title} onClose={onClose} closeOnBackdrop={false}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         {kinds.map((kind) => {
           const props = {

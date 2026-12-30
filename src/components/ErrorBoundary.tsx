@@ -20,7 +20,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
         <button
           type="button"
           onClick={() => this.setState({ failed: false })}
-          className="rounded border border-brass px-4 py-2 text-sakura"
+          className="double-frame px-4 py-2 text-sakura"
         >
           もう一度表示する
         </button>
