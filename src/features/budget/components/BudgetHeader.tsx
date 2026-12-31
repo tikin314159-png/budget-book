@@ -6,7 +6,7 @@ import { useFinance } from '../data/financeRepository'
 import { syncFinance, useSyncStatus } from '../data/financeSync'
 import { formatMonth, nextMonth, previousMonth, type Month } from '../data/month'
 
-export const BUDGET_TABS = ['残高・記帳', 'カード・決済', 'REFUGIA経費', '固定費', '分析・設定'] as const
+export const BUDGET_TABS = ['残高・記帳', 'カード・決済', 'PlateMark経費', '固定費', '分析・設定'] as const
 export type BudgetTab = (typeof BUDGET_TABS)[number]
 
 const ARROW_CLASS = 'double-frame flex size-10 shrink-0 items-center justify-center'

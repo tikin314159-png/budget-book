@@ -1,6 +1,7 @@
 import { isDateKey, toDateKey, type DateKey } from '../../../lib/date'
 import { GasError } from '../../../lib/gas/gasClient'
 import {
+  normalizeDivision,
   PERSONAL,
   PERSONAL_INCOME,
   SALES,
@@ -66,7 +67,7 @@ function readTransaction(row: Row): Transaction | null {
   const amount = toNumber(row.amount)
   if (!id || !date || amount === null) return null
   const type = toText(row.type)
-  const division = toText(row.division) || PERSONAL
+  const division = normalizeDivision(toText(row.division)) || PERSONAL
   const isIncome = matches(type, 'income') || (type === '' && [SALES, PERSONAL_INCOME].includes(division))
   return {
     id,
@@ -97,7 +98,7 @@ function readFixedCost(row: Row): FixedCost {
   return {
     id,
     name: toText(row.name),
-    division: toText(row.division) || PERSONAL,
+    division: normalizeDivision(toText(row.division)) || PERSONAL,
     method: toText(row.method),
     amountJpy: amountJpy ?? 0,
     billingDay: Math.trunc(billingDay),

@@ -3,9 +3,12 @@ import { isDateKey, type DateKey } from '../../../lib/date'
 export const METHODS = ['PayPay', 'JCB', 'd払い', 'SMTBネット銀行', '現金'] as const
 
 export const PERSONAL = '個人'
-export const BUSINESS = 'REFUGIA経費'
-export const SALES = 'REFUGIA売上'
+export const BUSINESS = 'PlateMark経費'
+export const SALES = 'PlateMark売上'
 export const PERSONAL_INCOME = '個人収入'
+
+/** 屋号変更前の区分名（REFUGIA経費・REFUGIA売上）を今の名前に直す。それ以外はそのまま返す */
+export const normalizeDivision = (division: string): string => division.replace(/^REFUGIA\s*(?=経費|売上)/i, 'PlateMark')
 
 export type TransactionType = 'expense' | 'income'
 
@@ -145,6 +148,25 @@ const isFixedCost = (value: unknown) =>
   orNull(value.usdAmount, isNumber) &&
   orNull(value.lastRate, isNumber) &&
   orNull(value.lastRateDate, isDateKey)
+
+const upgradeDivisions = (items: unknown): unknown =>
+  Array.isArray(items)
+    ? items.map((item) =>
+        isObject(item) && typeof item.division === 'string'
+          ? { ...item, division: normalizeDivision(item.division) }
+          : item,
+      )
+    : items
+
+/** 屋号変更前に保存したデータの区分名を直す。形式の検証は isFinance が行う */
+export const upgradeFinance = (value: unknown): unknown =>
+  isObject(value)
+    ? {
+        ...value,
+        transactions: upgradeDivisions(value.transactions),
+        fixedCosts: upgradeDivisions(value.fixedCosts),
+      }
+    : value
 
 export function isFinance(value: unknown): value is Finance {
   if (!isObject(value)) return false

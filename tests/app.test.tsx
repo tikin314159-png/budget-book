@@ -114,8 +114,8 @@ describe('家計簿タブ', () => {
     expect(screen.getByTestId('available-balance').textContent).toBe('¥8,800')
     expect(screen.getByLabelText<HTMLInputElement>('金額（円）').value).toBe('')
 
-    await click('REFUGIA経費へ')
-    expect(stored<Finance>('finance').transactions[0]).toMatchObject({ division: 'REFUGIA経費', category: '消耗品費' })
+    await click('PlateMark経費へ')
+    expect(stored<Finance>('finance').transactions[0]).toMatchObject({ division: 'PlateMark経費', category: '消耗品費' })
     await click('シート未送信の変更あり')
     expect(screen.getByText(/歯車設定から/)).toBeTruthy()
     expect(gas.requests).toHaveLength(0)
@@ -128,7 +128,7 @@ describe('家計簿タブ', () => {
   it('収入に切り替えると区分とカテゴリも変わり、0円は記録できない', async () => {
     await open('budget')
     await click('収入')
-    expect(screen.getByLabelText<HTMLSelectElement>('区分').value).toBe('REFUGIA売上')
+    expect(screen.getByLabelText<HTMLSelectElement>('区分').value).toBe('PlateMark売上')
     expect(screen.getByLabelText<HTMLSelectElement>('カテゴリ').value).toBe('売上高')
     await click('記録を追加する')
     expect(screen.getByRole('alert')).toBeTruthy()
@@ -140,13 +140,13 @@ describe('家計簿タブ', () => {
       finance: finance({
         transactions: [
           transaction(),
-          transaction({ id: 'b1', method: 'JCB', division: 'REFUGIA経費', category: '消耗品費', merchant: '郵便', amount: 540 }),
+          transaction({ id: 'b1', method: 'JCB', division: 'PlateMark経費', category: '消耗品費', merchant: '郵便', amount: 540 }),
         ],
       }),
     })
     await click('カード・決済')
     expect(screen.getByText(/支払日は月末 12月31日（木）/)).toBeTruthy()
-    await click('REFUGIA経費')
+    await click('PlateMark経費')
     expect(screen.getByRole('button', { name: '確定申告・freee用CSV（1件）' })).toBeTruthy()
     expect(screen.getByText('¥-540')).toBeTruthy()
     type('勘定科目', '荷造運賃')

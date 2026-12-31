@@ -68,7 +68,7 @@ export function TransactionCard({ item, withAccountSelect = false }: Props) {
             onClick={() => run(switchDivision(item))}
             className={`${ACTION_CLASS} border-brass bg-ink`}
           >
-            {item.division === BUSINESS ? '個人へ戻す' : 'REFUGIA経費へ'}
+            {item.division === BUSINESS ? '個人へ戻す' : 'PlateMark経費へ'}
           </button>
         )}
         <button

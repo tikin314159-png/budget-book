@@ -39,7 +39,7 @@ function BusinessSummary({ transactions, month, today }: SectionProps) {
 
   const handleDownload = () => {
     const suffix = { month, year: today.slice(0, 4), all: 'all' }[range]
-    downloadFile(`refugia-freee-${suffix}.csv`, toFreeeCsv(items), 'text/csv;charset=utf-8')
+    downloadFile(`platemark-freee-${suffix}.csv`, toFreeeCsv(items), 'text/csv;charset=utf-8')
   }
 
   return (
@@ -97,7 +97,7 @@ function JcbCard({ transactions, month, today }: SectionProps) {
     <section aria-label="JCBカード" className="double-frame flex flex-col gap-3 p-3.5">
       <div>
         <div className="flex items-baseline justify-between gap-2">
-          <h3 className="font-serif text-[15px]">JCBカード（REFUGIA専用）</h3>
+          <h3 className="font-serif text-[15px]">JCBカード（PlateMark専用）</h3>
           <p className="text-lg font-medium tabular-nums">{yen(sumOf(items))}</p>
         </div>
         <p className="mt-0.5 text-[11px] text-muted">

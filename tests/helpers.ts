@@ -22,7 +22,7 @@ export const transaction = (patch: Partial<Transaction> = {}): Transaction => ({
 export const fixedCost = (patch: Partial<FixedCost> = {}): FixedCost => ({
   id: 'f1',
   name: 'Google one',
-  division: 'REFUGIA経費',
+  division: 'PlateMark経費',
   method: 'JCB',
   amountJpy: 2900,
   billingDay: 1,

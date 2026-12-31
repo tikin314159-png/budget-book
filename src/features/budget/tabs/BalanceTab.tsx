@@ -43,7 +43,7 @@ function BalanceCard({ month }: { month: Month }) {
           <dd className="mt-0.5 text-lg font-medium tabular-nums">{yen(sumOf(items.filter(isPersonalExpense)))}</dd>
         </div>
         <div className="rounded-md bg-mint/12 p-3">
-          <dt className="text-[11px] text-mint">REFUGIA経費（当月）</dt>
+          <dt className="text-[11px] text-mint">PlateMark経費（当月）</dt>
           <dd className="mt-0.5 text-lg font-medium tabular-nums">{yen(sumOf(items.filter(isBusinessExpense)))}</dd>
         </div>
       </dl>

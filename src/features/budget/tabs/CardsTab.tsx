@@ -40,7 +40,7 @@ export function CardsTab({ month }: { month: Month }) {
         <BillingBox label="今月分" billing={payPayBilling(transactions, thisMonth, today)} />
         <BillingBox label="先月分" billing={payPayBilling(transactions, previousMonth(thisMonth), today)} />
         <p className="text-[11px] leading-relaxed text-muted">
-          JCBカードの支払い予定（15日締め・翌月10日払い）は「REFUGIA経費」タブのJCB欄に表示しています。
+          JCBカードの支払い予定（15日締め・翌月10日払い）は「PlateMark経費」タブのJCB欄に表示しています。
         </p>
       </section>
 

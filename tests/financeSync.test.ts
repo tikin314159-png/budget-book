@@ -144,6 +144,27 @@ describe('家計簿の同期', () => {
     expect(payloadOf()).toMatchObject({ upserts: [{ type: 'expense', status: 'confirmed' }], deletes: [] })
   })
 
+  it('シートに残る旧屋号の区分を、今の名前に直して取り込む', async () => {
+    const app = await open()
+    gas.sheet.transactions = [
+      sheetRow({ division: 'REFUGIA経費' }),
+      sheetRow({ id: 's2', type: '', division: 'REFUGIA売上' }),
+      sheetRow({ id: 's3', division: '独自の区分', merchant: 'REFUGIA' }),
+    ]
+    gas.sheet.fixedCosts = [{ ...fixedCost({ division: 'REFUGIA経費', billingDay: 31 }) }]
+    await app.syncFinance(false)
+    expect(app.latestFinance()).toMatchObject({
+      transactions: [
+        { division: 'PlateMark経費', type: 'expense' },
+        { division: 'PlateMark売上', type: 'income' },
+        { division: '独自の区分', merchant: 'REFUGIA' },
+      ],
+      fixedCosts: [{ division: 'PlateMark経費' }],
+    })
+    // 区分名を直しただけでは、未送信の変更として扱わない
+    expect(hasPending(app.latestFinance())).toBe(false)
+  })
+
   it('読み取れない固定費があるときは、消さないよう送信を中止する', async () => {
     const app = await open()
     gas.sheet.fixedCosts = [{ ...fixedCost(), amountJpy: '不明' }]
@@ -165,11 +186,30 @@ describe('家計簿の同期', () => {
   })
 })
 
+it('端末に残る旧屋号の区分を直して読み込み、未送信の明細も新しい名前で送る', async () => {
+  const saved = finance({
+    transactions: [
+      transaction({ id: 'old1', division: 'REFUGIA経費' }),
+      transaction({ id: 'old2', type: 'income', division: 'REFUGIA売上' }),
+    ],
+    fixedCosts: [fixedCost({ division: 'REFUGIA経費', billingDay: 31 })],
+    pending: { transactions: { old1: 'x', old2: 'x' }, fixedCosts: { f1: 'x' }, baseBalance: null },
+  })
+  const app = await open(saved)
+  expect(app.latestFinance().transactions.map(({ division }) => division)).toEqual(['PlateMark経費', 'PlateMark売上'])
+  expect(app.latestFinance().fixedCosts[0].division).toBe('PlateMark経費')
+  await app.syncFinance(true)
+  expect(payloadOf()).toMatchObject({
+    upserts: [{ division: 'PlateMark経費' }, { division: 'PlateMark売上' }],
+    fixedCosts: [{ division: 'PlateMark経費' }],
+  })
+})
+
 it('GAS未設定でも、端末内で記帳・編集・削除できる', async () => {
   const app = await open(finance({ transactions: [transaction()] }), false)
   expect(app.addTransaction(input)).toBe(true)
   expect(app.switchDivision(transaction())).toBe(true)
-  expect(stored<Finance>('finance').transactions[1]).toMatchObject({ division: 'REFUGIA経費', category: '消耗品費' })
+  expect(stored<Finance>('finance').transactions[1]).toMatchObject({ division: 'PlateMark経費', category: '消耗品費' })
   expect(app.deleteTransaction('t1')).toBe(true)
   expect(gas.requests).toHaveLength(0)
 })

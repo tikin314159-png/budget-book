@@ -96,11 +96,11 @@ export function FixedCostsTab() {
         <h3 className="text-xs text-muted">今月の固定費合計（有効分）</h3>
         <p className="mt-0.5 text-2xl font-semibold tabular-nums">{yen(totals.total)}</p>
         <p className="mt-0.5 text-[13px] text-muted">
-          うち個人 <span className="text-parchment tabular-nums">{yen(totals.personal)}</span> ・ うちREFUGIA経費{' '}
+          うち個人 <span className="text-parchment tabular-nums">{yen(totals.personal)}</span> ・ うちPlateMark経費{' '}
           <span className="text-parchment tabular-nums">{yen(totals.business)}</span>
         </p>
         <p className="mt-2 text-[11px] leading-relaxed text-muted">
-          有効な固定費は、引落日を過ぎた月から明細へ自動で記録されます（未確認で入ります）。ドル建ては記録の直前に現在のレートを調べ直して円換算します。区分が個人の項目は全額を個人、REFUGIA経費の項目は全額をREFUGIA経費として数えます。利用可能見込額には個人の固定費のみ差し引いています。
+          有効な固定費は、引落日を過ぎた月から明細へ自動で記録されます（未確認で入ります）。ドル建ては記録の直前に現在のレートを調べ直して円換算します。区分が個人の項目は全額を個人、PlateMark経費の項目は全額をPlateMark経費として数えます。利用可能見込額には個人の固定費のみ差し引いています。
         </p>
       </section>
 

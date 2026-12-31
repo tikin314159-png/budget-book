@@ -29,7 +29,7 @@ export function BudgetScreen() {
         <BudgetHeader month={month} onMonthChange={setMonth} tab={tab} onTabChange={changeTab} />
         {tab === '残高・記帳' && <BalanceTab month={month} />}
         {tab === 'カード・決済' && <CardsTab month={month} />}
-        {tab === 'REFUGIA経費' && <BusinessTab month={month} />}
+        {tab === 'PlateMark経費' && <BusinessTab month={month} />}
         {tab === '固定費' && <FixedCostsTab />}
         {tab === '分析・設定' && <AnalysisTab month={month} />}
       </div>

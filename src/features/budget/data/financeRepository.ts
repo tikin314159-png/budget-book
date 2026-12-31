@@ -6,6 +6,7 @@ import {
   EMPTY_FINANCE,
   isFinance,
   PERSONAL,
+  upgradeFinance,
   type Finance,
   type FixedCost,
   type FixedCostInput,
@@ -29,7 +30,7 @@ import type { Snapshot } from './wire'
  */
 export const FINANCE_KEY = 'finance'
 
-const store = createPersistentStore<Finance>(FINANCE_KEY, EMPTY_FINANCE, isFinance)
+const store = createPersistentStore<Finance>(FINANCE_KEY, EMPTY_FINANCE, isFinance, upgradeFinance)
 
 export const useFinance = () => useStore(store)
 export const latestFinance = () => store.latest()
@@ -50,7 +51,7 @@ export const deleteTransaction = (id: string) => store.update((finance) => remov
 const TO_BUSINESS: Record<string, string> = { 通信費: '通信費', 交通費: '旅費交通費' }
 const TO_PERSONAL: Record<string, string> = { 通信費: '通信費', 旅費交通費: '交通費', 消耗品費: '日用品' }
 
-/** 個人とREFUGIA経費を入れ替える。カテゴリも移った先の近いものへ直す */
+/** 個人とPlateMark経費を入れ替える。カテゴリも移った先の近いものへ直す */
 export const switchDivision = ({ id, division, category }: Transaction) =>
   patchTransaction(
     id,

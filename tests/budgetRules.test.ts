@@ -28,8 +28,8 @@ describe('参考画像の数値', () => {
   const items = [
     transaction({ id: 'j1', method: 'JCB', amount: 2900, date: '2026-12-01' }),
     transaction({ id: 'j2', method: 'JCB', amount: 3577, date: '2026-12-01' }),
-    transaction({ id: 'j3', method: 'JCB', amount: 540, date: '2026-12-23', division: 'REFUGIA経費' }),
-    transaction({ id: 'j4', method: 'JCB', amount: 770, date: '2026-12-22', division: 'REFUGIA経費' }),
+    transaction({ id: 'j3', method: 'JCB', amount: 540, date: '2026-12-23', division: 'PlateMark経費' }),
+    transaction({ id: 'j4', method: 'JCB', amount: 770, date: '2026-12-22', division: 'PlateMark経費' }),
     transaction({ id: 'p1', amount: 1973 }),
   ]
 
@@ -123,10 +123,10 @@ describe('固定費の自動記帳', () => {
 
 describe('freee CSV', () => {
   const items = [
-    transaction({ id: 'b', date: '2026-12-23', division: 'REFUGIA経費', method: 'JCB', amount: 540, category: '消耗品費', merchant: 'A,"B"', memo: '1行\n2行' }),
-    transaction({ id: 's', date: '2026-01-05', type: 'income', division: 'REFUGIA売上', amount: 12000, category: '売上高', merchant: '客' }),
+    transaction({ id: 'b', date: '2026-12-23', division: 'PlateMark経費', method: 'JCB', amount: 540, category: '消耗品費', merchant: 'A,"B"', memo: '1行\n2行' }),
+    transaction({ id: 's', date: '2026-01-05', type: 'income', division: 'PlateMark売上', amount: 12000, category: '売上高', merchant: '客' }),
     transaction({ id: 'p' }),
-    transaction({ id: 'old', date: '2025-12-31', division: 'REFUGIA経費' }),
+    transaction({ id: 'old', date: '2025-12-31', division: 'PlateMark経費' }),
   ]
 
   it('期間ごとに事業の明細だけを選ぶ', () => {
