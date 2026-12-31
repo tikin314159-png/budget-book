@@ -6,6 +6,7 @@ import { Modal } from '../../../components/Modal'
 import { canNotifyDiscord, notifyDiscord } from '../../../lib/gas/discord'
 import { errorText } from '../../../lib/gas/gasClient'
 import { useGasSettings } from '../../../lib/gas/gasSettings'
+import { EndedGoalsOfMonth } from '../medium/EndedGoalSummary'
 import { formatMonth, isMonthKey, reportMessage, type Report, type ReportInput } from './report'
 import { addReport, deleteReport, markReportRead, useReports } from './reportRepository'
 
@@ -104,6 +105,7 @@ function ReportForm({ onSaved }: ReportFormProps) {
           />
         )}
       </Field>
+      <EndedGoalsOfMonth month={month} />
       <Field label="レポート本文">
         {(id) => (
           <textarea
@@ -156,6 +158,7 @@ function ReportDetail({ report, sending, onSend, onDeleted }: ReportDetailProps)
       >
         {report.body}
       </p>
+      <EndedGoalsOfMonth month={report.month} />
       <Button disabled={sending} onClick={onSend}>
         <Send size={15} strokeWidth={1.75} aria-hidden />
         Discordへ送る

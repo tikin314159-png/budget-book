@@ -1,14 +1,15 @@
 import type { DateKey } from '../../../lib/date'
 import { periodStartOf } from '../calendar'
-import type { Kpi, KpiLog, LoggedKpi } from './kpi'
+import { isSmallGoal, type Kpi, type KpiLog, type LoggedKpi, type SmallGoal } from './kpi'
 
 /**
- * KPIの週・月替わりの判定。
+ * スモールゴールの週替わりの判定。
  * 画面にも保存にも依存しない関数だけを置く（後で GAS 側へ移植しやすくするため）。
  */
-export const isPeriodOver = (kpi: Kpi, today: DateKey) => kpi.periodStart < periodStartOf(kpi.period, today)
+export const isPeriodOver = (kpi: Kpi, today: DateKey): kpi is SmallGoal =>
+  isSmallGoal(kpi) && kpi.periodStart < periodStartOf(kpi.period, today)
 
-const toLoggedKpi = ({ id, title, tag, type, current, target, unit }: Kpi): LoggedKpi => ({
+const toLoggedKpi = ({ id, title, tag, type, current, target, unit }: SmallGoal): LoggedKpi => ({
   id,
   title,
   tag,
@@ -18,7 +19,7 @@ const toLoggedKpi = ({ id, title, tag, type, current, target, unit }: Kpi): Logg
   unit,
 })
 
-function addToKpiLogs(logs: readonly KpiLog[], kpi: Kpi, now: string): KpiLog[] {
+function addToKpiLogs(logs: readonly KpiLog[], kpi: SmallGoal, now: string): KpiLog[] {
   const { period, periodStart } = kpi
   const result = toLoggedKpi(kpi)
   const existing = logs.find((log) => log.period === period && log.periodStart === periodStart)
@@ -31,7 +32,7 @@ function addToKpiLogs(logs: readonly KpiLog[], kpi: Kpi, now: string): KpiLog[] 
   return logs.map((log) => (log === existing ? { ...log, kpis, updatedAt: now } : log))
 }
 
-/** 期間が終わったKPIの結果を履歴へ残し、0から数え直す */
+/** 週が終わったスモールゴールの結果を履歴へ残し、0から数え直す */
 export function rollPeriods(kpis: readonly Kpi[], logs: readonly KpiLog[], today: DateKey, now: string) {
   return {
     kpis: kpis.map((kpi) =>

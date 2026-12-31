@@ -2,7 +2,7 @@ import { ChevronDown } from 'lucide-react'
 import { useId, useState, type FormEvent } from 'react'
 import { ChoiceField, Field, FIELD_CLASS, FormFooter } from '../../../components/form'
 import { Modal } from '../../../components/Modal'
-import type { Kpi, KpiPeriod } from '../kpi/kpi'
+import { isEnded, isMediumGoal, type Kpi, type KpiPeriod } from '../kpi/kpi'
 import { useKpis } from '../kpi/kpiRepository'
 import { buildProgress } from '../progress/progress'
 import { ProgressFields } from '../progress/ProgressFields'
@@ -89,8 +89,10 @@ interface Props {
 
 export function DailyTaskFormModal({ task, onClose }: Props) {
   const kpis = useKpis()
-  const kpisOf = (period: KpiPeriod) => kpis.filter((kpi) => kpi.period === period)
-  /** 紐づけ先が削除されていたり、期間が変わっていたりすれば「紐づけない」に戻す */
+  /** 終了したミディアムゴールは選べない */
+  const kpisOf = (period: KpiPeriod) =>
+    kpis.filter((kpi) => kpi.period === period && !(isMediumGoal(kpi) && isEnded(kpi)))
+  /** 紐づけ先が削除されていたり、終了していたりすれば「紐づけない」に戻す */
   const linkedId = (period: KpiPeriod) =>
     kpisOf(period).find((kpi) => kpi.id === task?.kpiIds[period])?.id ?? null
 
@@ -136,20 +138,20 @@ export function DailyTaskFormModal({ task, onClose }: Props) {
         <ChoiceField label="区分" options={TASK_TAGS} labels={TAG_LABELS} value={tag} onChange={setTag} />
         <RoutineSwitch checked={routine} onChange={setRoutine} />
         <KpiSelect
-          label="紐づける週間KPI（任意）"
+          label="紐づけるスモールゴール（任意）"
           kpis={kpisOf('week')}
           value={kpiIds.week}
           onChange={(week) => setKpiIds({ ...kpiIds, week })}
         />
         <div>
           <KpiSelect
-            label="紐づける月間KPI（任意）"
+            label="紐づけるミディアムゴール（任意）"
             kpis={kpisOf('month')}
             value={kpiIds.month}
             onChange={(month) => setKpiIds({ ...kpiIds, month })}
           />
           <p className="mt-1.5 text-[11px] leading-normal text-muted">
-            進捗の増減分が、紐づけたKPIの現在値へその都度反映されます。両方選ぶと両方に反映されます。
+            進捗の増減分が、紐づけた目標の現在値へその都度反映されます。両方選ぶと両方に反映されます。
           </p>
         </div>
         <FormFooter
@@ -159,7 +161,7 @@ export function DailyTaskFormModal({ task, onClose }: Props) {
           onDelete={task && (() => finish(deleteDailyTask(task.id)))}
           deleteNote={
             task && task.current !== 0 && (linkedId('week') || linkedId('month'))
-              ? '紐づけたKPIに反映した分も取り消されます。'
+              ? '紐づけた目標に反映した分も取り消されます。'
               : undefined
           }
         />

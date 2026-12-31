@@ -70,7 +70,7 @@ export function GoalsScreen() {
             onClick={() => setEditing({ title: '今年の目標', kinds: ['thisYear'] })}
             className="double-frame block w-full px-4 py-3 text-left"
           >
-            <span className="block text-[11px] tracking-widest text-muted">今年の目標</span>
+            <span className="block text-[11px] tracking-widest text-muted">年間目標（今年の目標）</span>
             <span
               className={`mt-1 block font-serif text-base leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap ${thisYear ? '' : 'text-muted'}`}
             >
@@ -89,7 +89,7 @@ export function GoalsScreen() {
           </div>
         </section>
 
-        <section aria-label="KPI">
+        <section aria-label="ミディアムゴール・スモールゴール">
           <div className="grid grid-cols-2 gap-2">
             <KpiCard period="month" />
             <KpiCard period="week" />

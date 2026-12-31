@@ -1,6 +1,6 @@
 import { isDateKey, type DateKey } from '../../../lib/date'
 import { isRecordsOf, type StoredRecord } from '../../../lib/record'
-import { KPI_PERIODS, KPI_TAGS, type Kpi, type KpiPeriod } from '../kpi/kpi'
+import { isEnded, isMediumGoal, KPI_PERIODS, KPI_TAGS, type Kpi, type KpiPeriod } from '../kpi/kpi'
 import { isAchieved, isProgress, type Progress } from '../progress/progress'
 
 /**
@@ -92,7 +92,10 @@ export const carryOver = (tasks: readonly DailyTask[], now: string): DailyTask[]
 const contributionTo = (kpi: Kpi, task: DailyTask | null) =>
   task?.kpiIds[kpi.period] === kpi.id ? task.current : 0
 
-/** タスクの変更前後の差分を、紐づけたKPIの現在値へ反映する。追加前・削除後は null を渡す */
+/**
+ * タスクの変更前後の差分を、紐づけた目標の現在値へ反映する。追加前・削除後は null を渡す。
+ * 終了したミディアムゴールは、終了時の結果を残すため変えない。
+ */
 export function reflectToKpis(
   kpis: readonly Kpi[],
   before: DailyTask | null,
@@ -100,6 +103,7 @@ export function reflectToKpis(
   now: string,
 ): Kpi[] {
   return kpis.map((kpi) => {
+    if (isMediumGoal(kpi) && isEnded(kpi)) return kpi
     const delta = contributionTo(kpi, after) - contributionTo(kpi, before)
     if (delta === 0) return kpi
     // 小数の足し引きで出る端数を丸める

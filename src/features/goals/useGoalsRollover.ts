@@ -4,7 +4,7 @@ import { DAY_START_HOUR } from './calendar'
 import { rollDailyTasks } from './daily/dailyRepository'
 import { rollKpis } from './kpi/kpiRepository'
 
-/** どのタブを開いていても、朝10時を過ぎたら前日のタスクを確定し、週・月が替わっていればKPIを0に戻す */
+/** どのタブを開いていても、朝10時を過ぎたら前日のタスクを確定し、週が替わっていればスモールゴールを0に戻す */
 export function useGoalsRollover(): void {
   const today = useToday(DAY_START_HOUR)
 

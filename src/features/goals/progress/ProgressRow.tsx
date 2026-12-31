@@ -1,5 +1,5 @@
 import { Check, Minus, Plus, Repeat } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { TAG_CHIPS } from '../components/tagLabels'
 import type { TaskTag } from '../daily/dailyRules'
 import { averagePercent, formatAmount, formatProgress, isAchieved, parseAmount, type Progress } from './progress'
@@ -14,6 +14,8 @@ interface Props {
   item: Progress & { title: string; tag: TaskTag; routine?: boolean }
   onEdit: () => void
   onChangeCurrent: (current: number) => void
+  /** 行の下に添える補足や操作 */
+  children?: ReactNode
 }
 
 function CheckControl({ item, onChangeCurrent }: ControlProps) {
@@ -90,7 +92,7 @@ function NumberControl({ item, onChangeCurrent }: ControlProps) {
 }
 
 /** KPIとタスクに共通する、進捗を更新できる1行 */
-export function ProgressRow({ item, onEdit, onChangeCurrent }: Props) {
+export function ProgressRow({ item, onEdit, onChangeCurrent, children }: Props) {
   const achieved = isAchieved(item)
   const chip = TAG_CHIPS[item.tag]
   const measured = item.type !== 'check'
@@ -129,6 +131,7 @@ export function ProgressRow({ item, onEdit, onChangeCurrent }: Props) {
         {item.type === 'number' && <NumberControl item={item} onChangeCurrent={onChangeCurrent} />}
       </div>
       {measured && <ProgressBar percent={averagePercent([item])} className="mx-3 mb-2 h-1" />}
+      {children}
     </li>
   )
 }

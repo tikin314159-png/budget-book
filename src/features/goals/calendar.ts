@@ -21,3 +21,9 @@ export function periodStartOf(period: KpiPeriod, day: DateKey): DateKey {
   monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7))
   return monday.toISOString().slice(0, 10)
 }
+
+/** その日を含む月の末日 */
+export function monthEndOf(day: DateKey): DateKey {
+  const [year, month] = day.split('-').map(Number)
+  return new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10)
+}
